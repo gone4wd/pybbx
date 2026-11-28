@@ -1,0 +1,48 @@
+# AGENTS.md — onboarding for a new agent
+
+A BBx (BASIS Business BASIC) interpreter in Python, parsed with ANTLR. Repo: github.com/gone4wd/pybbx (branch `main`). It is BBx-inspired, not a verified clone: behaviour is checked against the BASIS help pages (documentation.basis.cloud), and anything that isn't documented BBx must be recorded in `EXTENSIONS.md`.
+
+## Standing rules from the owner (Phil)
+- **If he asks a question, create a plan item (TaskCreate) and explain it. Do not start working on it until he says so.** Requests phrased as instructions ("do #17", "add X") are work orders; questions are not.
+- Keep the docs current as part of every change: `EXTENSIONS.md` (non-BBx behaviour and any error number or choice you invented), `GAPS.md` (gap analysis, numbered tasks), `README.md`. `CURSOR.md` holds the cursor-addressing requirements.
+- Commit and push to `origin main` after finishing work. Commit messages end with the attribution lines the session gives you.
+- Be honest about what is verified: say when a behaviour comes from a docs page, and when it is your own choice.
+
+## Run and test
+
+    pip install -r requirements.txt
+    python bbx_interpreter.py examples/hello.bbx
+    python bbx_interpreter.py --tree prog.bbx        # print the parse tree
+    python -m pytest -q tests                        # 229 tests at last run; all must pass
+
+Delete stray `examples/*.dat` files before re-running examples (MKEYED fails if the file exists). `inventory/` is a small demo app with its own README.
+
+## Layout
+- `grammar/BBxLexer.g4`, `grammar/BBxParser.g4` — the grammars. New keywords go in the lexer **before** `IDENT`.
+- `bbxgen/` — generated parser, checked in. Regenerate with `sh build_parser.sh` (uses antlr-ng via npm, no Java) after any grammar edit, then run the tests.
+- `bbxpy/` — the interpreter as mixins combined in `interpreter.py`:
+  - `loader.py` parse, flatten into a statement list, link blocks; `runtime.py` run loop, variables, PRECISION, error branching
+  - `expressions.py`, `builtins.py`, `templates.py`, `masks.py` — expressions, functions, templates, string masks
+  - `control.py` — IF/FOR/WHILE/SWITCH/GOSUB/ON/DEF FN/END; `statements.py` — assignment, INPUT, DIM, DATA, SETERR
+  - `iolist.py` — item lists, IOLIST, verify options; `output.py`, `fileio.py`, `files.py` — output, channels, SQLite-backed keyed files
+  - `calls.py` — CALL/ENTER/EXIT/RUN/RELEASE/RESET/WAIT; `errors.py` — error table and exception types
+- `tests/` — unittest-style tests run by pytest; `run_source(src, stdin_text=..., base_dir=...)` in `bbx_interpreter` is the usual harness (see `tests/test_calls.py` for multi-file programs).
+
+## How the interpreter works (read before editing)
+- Statements are flattened into one list; control flow is index jumps (`_jump`), not tree recursion. Blocks are linked by `_link_blocks`.
+- Errors are `BBxError(code, detail)`. Trapping order: `END=` → `DOM=` → function-level `ERR=` → statement `ERR=` → `SETERR`; otherwise a `BBxRuntimeError` ends the run. `BranchTaken` abandons the rest of a statement after an ERR= branch inside an expression.
+- Numbers are `Decimal`; `PRECISION n` means n decimal places, default 16. `%` variables are 32-bit integers.
+- A program's task state is the list `TASK_ATTRS` in `calls.py`. **If you add per-program state to `Interpreter`, add it to `_reset_state` and to `TASK_ATTRS`**, or CALL/RUN will leak it.
+- Inline `IF ... THEN a;b` runs through `_run_list` with the `_rest` stack so a GOSUB inside it resumes the rest of the line. `_install` keeps that list object; don't replace it mid-statement.
+- Keyed files are a SQLite stand-in, not the BBx format. Channel 0 is the console.
+
+## Working method that has worked
+1. Read the relevant BASIS page(s) first. WebFetch only works on URLs that appeared in a WebSearch result, so search for the page, then fetch the link. Some pages (RELEASE base page) were unreachable; record such gaps instead of guessing silently.
+2. Change grammar, regenerate, implement, write tests, run the whole suite.
+3. Update `EXTENSIONS.md`, `GAPS.md`, `README.md`; commit and push.
+4. Use a task list for multi-step work and finish with a short summary of what changed and what is still open.
+
+## Open work (see GAPS.md for detail)
+- Not started: #7 multiple/duplicate/segmented keys; #16 cursor addressing (read `CURSOR.md`); #18 SETOPTS/OPTS and bare PRINT (known conflict with EXTENSIONS C22/C23); #20 channel options and file verbs (EXTRACT, FIND, LOCK, ERASE, RENAME, INPUTN); #22 missing functions (FILL, SWAP, PCK, UPK, SSORT, MASK, CVS, CRC, TIME, DATE, ENV, ARGV, PGM, INFO, KEYR, FID, FIN, IFF, CAST ...); #23 small behaviour gaps; #24 Rust port decision; #25 numeric edge cases.
+- Not done in #21: `CONTINUE`, `CLEAR`, `BEGIN`, `START`, `SETESC`, `XCALL`, `LOAD`, console-mode `RUN`.
+- Known open design choices: DEF FN parameters are local (kept deliberately); a failed verify raises error 45 instead of re-prompting; several error numbers (45, 41, 49, 20) are my own picks where the pages give none.
