@@ -151,7 +151,7 @@ primary
     : NUMBER                                                  # numberLit
     | STRING                                                  # stringLit
     | HEXSTRING                                               # hexLit
-    | IDENT LPAREN expr COLON expr RPAREN                     # maskCall
+    | IDENT LPAREN expr (COMMA expr)? COLON expr RPAREN        # maskCall   // STR(n:mask), DATE(julian{,time}:format)
     | FNNAME (LPAREN exprList? RPAREN)?                       # userFnCall
     | (IDENT | AND) LPAREN exprList? (COMMA fnEnd)? RPAREN    # callOrSubstr   // AND( is the bitwise function
     | IDENT LBRACK exprList RBRACK                            # arrayElem

@@ -112,7 +112,7 @@ Missing, grouped by what they would take:
 
 ## 4. Functions on the documentation list that are not implemented
 
-Implemented: `ABS`, `ARGV` (and `ARGC`), `ASC`, `ATH`, `ATN`, `BIN`, `CHR`, `COS`, `CRC`, `CVS` (code 64 does nothing until `SETOPTS`), `DEC`, `ERRMES`, `FILL`, `FPT`, `HTA`, `INT`, `LEN`, `LOG`, `MAX`, `MIN`, `MOD`, `NUM`, `PAD`, `PCK`, `POS`, `RND`, `ROUND`, `SGN`, `SIN`, `SQR`, `SSORT` (record-size form only), `STR`, `SWAP`, `UPK`, plus `ERR`, `TIM`, `DAY` as variables.
+Implemented: `ABS`, `ARGV` (and `ARGC`), `ASC`, `ATH`, `ATN`, `BIN`, `CHR`, `COS`, `CRC`, `DATE` (no `STBL`, so English names and the default `%Mz/%Dz/%Yz`), `CVS` (code 64 does nothing until `SETOPTS`), `DEC`, `ERRMES`, `FILL`, `FPT`, `HTA`, `INT`, `JUL`, `LEN`, `LOG`, `MAX`, `MIN`, `MOD`, `NUM`, `PAD`, `PCK`, `POS`, `RND`, `ROUND`, `SGN`, `SIN`, `SQR`, `SSORT` (record-size form only), `STR`, `SWAP`, `UPK`, plus `ERR`, `TIM`, `DAY` as variables.
 
 Not on the fetched function list, so unchecked and possibly mine only: `UCS`, `LCS`, `SUB`, `IPT`, `TAN`, `EXP`, `TAB`. (The list page may be incomplete.) `TRIM` and `VAL` are known extensions.
 
@@ -123,11 +123,11 @@ Missing:
 | Logic on strings | ~~`AND()`, `IOR()`, `XOR()`, `NOT()`~~ done; `!()` works as the `!` operator |
 | Keys and files (`KEY`, `KEYF`, `KEYL`, `KEYN`, `KEYP` done) | `KEYR()`, `KGEN()`, `FID()`, `FIN()`, `IND()`, `FILEOPT()`, `FILEOPEN()`, `FILESAVE()`, `DSK()`, `DIR()`, `TBL()`, `TMPL()`, `LINFO()`. `XFID()`, `XFIN()`, `XKGEN()`, `XSSORT()` follow `XKEYED` and are out of scope |
 | Strings | `LST()`, `NULL()`, `CPL()`, `CVT()`, `LEVENSHTEIN()`, `ADJN()`, `FIELD()`, `NFIELD()`, `HSH()`, `HSA()`, `CRC16()`, `LRC()`, `ENCRYPT()`, `DECRYPT()` |
-| Time | `DATE()` and `JUL()`: the PRO/5 DATE page was read (formats `%Y %M %D %H %h %m %s %p` with modifiers `z s l p d`, `DATE(-1)` null, `DATE(0)` today) but the Julian day epoch is not on it, and the JUL page found was the BBj one. `TIME()` found only as a BBj page. `GAP()` unchecked |
+| Time | `TIME()` (only a BBj page found), `GAP()` (unchecked) |
 | System | `ARGV()`, `PGM()`, `INFO()`, `STBL()`, `SERVERENV()`, `CLIENTENV()`, `TCB()`, `TSK()`, `SSZ()`, `BSZ()`, `EPT()` |
 | Other | `IFF()`, `FNx()` (my `FN` names differ), `NEVAL()`, `SEVAL()`, `CAST()`, `FBIN()`, `FDEC()`, `CTRL()`, `SQLERR()`, `SQLFETCH()`, `SQLLIST()`, `SQLTABLES()`, `SQLTMPL()`. GUI, resource, clipboard, `PUB()`, `SCALL()`, `SENDMSG()`, `NOTICE()`, `MSGBOX()` and `PROMPT()` are out of scope |
 
-Function pages read in task #22 (as of 2026-11-28): [FILL](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/fill_function.htm), [SWAP](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/swap_function.htm), [PCK and UPK](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/upk_function.htm), [SSORT](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/ssort_function.htm), [CRC](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/crc_function.htm), [CVS](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/cvs_function.htm), [ARGV](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/argv_function.htm), [DATE](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/date_function.htm). No page was found by search for `LRC`, `NULL`, `IFF`, `FIELD`, `NFIELD`, `LST`, `STBL`, `INFO`, `PGM`, `CAST`, `KGEN`; each needs a page before it is built. `ENV()`, `MASK()` and `DIMS()` are BBj-only and stay out.
+Function pages read in task #22 (as of 2026-11-28): [FILL](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/fill_function.htm), [SWAP](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/swap_function.htm), [PCK and UPK](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/upk_function.htm), [SSORT](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/ssort_function.htm), [CRC](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/crc_function.htm), [CVS](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/cvs_function.htm), [ARGV](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/argv_function.htm), [DATE](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/date_function.htm), [JUL](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/jul_function.htm) and the [SQL JUL page](https://documentation.basis.cloud/BASISHelp/WebHelp/b3odbc/SQL/bbjds_jul_function.htm), which gives the one concrete anchor (1721426 is January 1, 1 AD). No page was found by search for `LRC`, `NULL`, `IFF`, `FIELD`, `NFIELD`, `LST`, `STBL`, `INFO`, `PGM`, `CAST`, `KGEN`; each needs a page before it is built. `ENV()`, `MASK()` and `DIMS()` are BBj-only and stay out.
 
 ## 5. Page comparison, second pass
 
@@ -152,7 +152,7 @@ Done: everyday results, grammar spellings, error handling, logical `AND`/`OR` wi
 
 In scope and still to do, in the order I would take them (all need your go-ahead):
 1. #25 and #23: PRO/5 numeric limits (range ±1E±64 overflow), rounding, string comparison, `DAY`, name length: small, and they change results.
-2. #22, remainder: `DATE`, `JUL` (need the epoch), `LST`, `NULL`, `IFF`, `FIELD`, `NFIELD`, `STBL`, `INFO`, `PGM`, `CAST`, `KGEN` and key-form `SSORT`. `FILL`, `SWAP`, `PCK`, `UPK`, `SSORT`, `CRC`, `CVS`, `ARGV` are done.
+2. #22, remainder: `LST`, `NULL`, `IFF`, `FIELD`, `NFIELD`, `STBL`, `INFO`, `PGM`, `CAST`, `KGEN` and key-form `SSORT`. `FILL`, `SWAP`, `PCK`, `UPK`, `SSORT`, `CRC`, `CVS`, `ARGV` are done.
 3. #7 and #20: multiple, duplicate and segmented keys; channel options (`KNUM=`, `IND=`, `DIR=`, `TIM=`, `SIZ=`, `LEN=`, `TBL=`); `EXTRACT`, `FIND`, `LOCK`, `ERASE`, `RENAME`, `INPUTN`.
 4. #16 and #18: cursor addressing (CURSOR.md), `SETOPTS`/`OPTS`, bare `PRINT`.
 5. Left from #21: `CONTINUE`, `CLEAR`, `BEGIN`, `START`, `SETESC`, `XCALL`, `LOAD`, console-mode `RUN`, and the shared FOR/GOSUB/WHILE stack.

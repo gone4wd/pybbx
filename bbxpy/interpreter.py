@@ -68,6 +68,7 @@ class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, Bui
             "PCK": (self.fn_pck, 2, 2), "UPK": (self.fn_upk, 1, 1),
             "SSORT": (self.fn_ssort, 2, 4), "CRC": (self.fn_crc, 1, 2),
             "CVS": (self.fn_cvs, 2, 2), "ARGV": (self.fn_argv, 1, 1),
+            "JUL": (self.fn_jul, 3, 3), "DATE": (self.fn_date, 1, 2),
             "ERRMES": (self.fn_errmes, 1, 1),
             "TRIM": (self.fn_trim, 1, 1),  # extension, not BBx
         }

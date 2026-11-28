@@ -113,10 +113,15 @@ class ExpressionMixin:
         return ONE if result else ZERO
 
     def visitMaskCall(self, ctx):
-        if ctx.IDENT().getText().upper() != "STR":
-            raise BBxError(21, "only STR(n:mask) accepts a mask")
-        value = self.visit(ctx.expr(0))
-        mask = self._str(self.visit(ctx.expr(1)))
+        name = ctx.IDENT().getText().upper()
+        exprs = ctx.expr()
+        if name == "DATE":
+            args = [self.visit(e) for e in exprs[:-1]]
+            return self.fn_date(args, self._str(self.visit(exprs[-1])))
+        if name != "STR" or len(exprs) != 2:
+            raise BBxError(21, "only STR(n:mask) and DATE(n:format) accept a colon")
+        value = self.visit(exprs[0])
+        mask = self._str(self.visit(exprs[1]))
         if isinstance(value, str):
             return format_string_mask(value, mask)
         return format_mask(value, mask)

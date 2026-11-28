@@ -1,5 +1,6 @@
 """Built-in functions; arguments arrive already evaluated."""
 
+import datetime
 import math
 import re
 import sys
@@ -147,6 +148,94 @@ class BuiltinsMixin:
         if code & 32:
             text = re.sub(" {2,}", " ", text)
         return text
+
+    # Julian day numbers (JUL page): day count from January 1, 4713 BC, changing at midnight.
+    # The SQL JUL page anchors it: 1721426 is January 1, 1 AD. Python's proleptic Gregorian
+    # ordinal gives the same count, so JDN = ordinal + 1721425 (1970-01-01 is 2440588).
+    JDN_OFFSET = 1721425
+    MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August",
+              "September", "October", "November", "December")
+    DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+    def fn_jul(self, a):
+        """JUL(year,month,day): JUL(0,0,0) is today. A year below 100 is 19xx (00 is 1900)."""
+        y, m, d = (self._int(x) for x in a)
+        if (y, m, d) == (0, 0, 0):
+            day = datetime.date.today()
+        else:
+            if 0 <= y < 100:
+                y += 1900
+            try:
+                day = datetime.date(y, m, d)
+            except ValueError:
+                raise BBxError(41, f"JUL({y},{m},{d}) is not a date")
+        return Decimal(day.toordinal() + self.JDN_OFFSET)
+
+    def fn_date(self, a, fmt=None):
+        """DATE(julian{,time}{:format}) (DATE page). Julian 0 is today, -1 is a null string; time
+        is hours with a fraction and defaults to now. Indicators %Y %M %D %H %h %m %s %p take the
+        modifiers z (zero-fill), s (short), l (long), p (packed CHR()) and d (decimal, default)."""
+        n = self._int(a[0])
+        if n == -1:
+            return ""
+        now = datetime.datetime.now()
+        if n == 0:
+            day = now.date()
+        else:
+            try:
+                day = datetime.date.fromordinal(n - self.JDN_OFFSET)
+            except (ValueError, OverflowError):
+                raise BBxError(41, f"Julian day {n} is out of range")
+        if len(a) > 1:
+            hours = self._num(a[1])
+            if not 0 <= hours < 24:
+                raise BBxError(45, "DATE time must be 0 up to 24 hours")
+            secs = int((hours * 3600).to_integral_value(rounding=ROUND_DOWN))
+        else:
+            secs = now.hour * 3600 + now.minute * 60 + now.second
+        hh, mm, ss = secs // 3600, secs // 60 % 60, secs % 60
+        h12 = hh % 12 or 12
+        if fmt is None:
+            fmt = "%Mz/%Dz/%Yz"
+
+        def field(ind, mods):
+            weekday = day.weekday()
+            base = {"Y": day.year, "M": day.month, "D": day.day, "H": hh, "h": h12, "m": mm, "s": ss}
+            if ind == "p":
+                if mods:
+                    raise BBxError(45, "%p takes no modifiers")
+                return "PM" if hh >= 12 else "AM"
+            if ind not in base:
+                raise BBxError(45, f"unknown DATE indicator %{ind}")
+            v = base[ind]
+            if "p" in mods:
+                return chr(v % 100 if ind == "Y" else v)
+            if "s" in mods or "l" in mods:
+                if ind == "M":
+                    name = self.MONTHS[day.month - 1]
+                    return name if "l" in mods else name[:3]
+                if ind == "D":
+                    name = self.DAYS[weekday]
+                    return name if "l" in mods else name[:3]
+                return str(v)
+            if "z" in mods:
+                return f"{v % 100:02d}" if ind == "Y" else f"{v:02d}"
+            return str(v)
+
+        out, i = [], 0
+        while i < len(fmt):
+            if fmt[i] != "%":
+                out.append(fmt[i])
+                i += 1
+                continue
+            if i + 1 >= len(fmt):
+                raise BBxError(45, "DATE format ends with %")
+            ind, j = fmt[i + 1], i + 2
+            while ind != "p" and j < len(fmt) and fmt[j] in "zslpd":
+                j += 1
+            out.append(field(ind, fmt[i + 2:j]))
+            i = j
+        return "".join(out)
 
     def fn_argv(self, a):
         n = self._int(a[0])

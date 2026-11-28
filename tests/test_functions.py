@@ -65,3 +65,43 @@ class PageFunctions(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DateJul(unittest.TestCase):
+    def test_jul_anchors(self):
+        self.assertEqual(out('DATE(1721426:"%Y-%M-%D")'), "1-1-1\n")  # SQL JUL page anchor
+        self.assertEqual(out('JUL(2000,1,1)-JUL(1999,12,31)'), "1\n")
+        self.assertEqual(out('JUL(1970,1,1)'), "2440588\n")       # standard day number
+        self.assertEqual(out('JUL(99,7,11)-JUL(1999,7,11)'), "0\n")
+        self.assertEqual(out('JUL(0,1,1)'), str(__import__("datetime").date(1900, 1, 1).toordinal() + 1721425) + "\n")
+
+    def test_jul_today_and_errors(self):
+        import datetime
+        today = datetime.date.today().toordinal() + 1721425
+        self.assertEqual(out('JUL(0,0,0)'), f"{today}\n")
+        self.assertEqual(run_source('X=JUL(2001,2,30,ERR=H)\nEND\nH: PRINT ERR\n'), "41\n")
+
+    def test_date_page_table(self):
+        # July 11, 1999, 6:30 PM (the PRO/5 DATE page table)
+        j = 'JUL(1999,7,11),18.5'
+        cases = {
+            "%Y": "1999", "%M": "7", "%D": "11", "%H": "18", "%h": "6", "%m": "30", "%s": "0",
+            "%p": "PM", "%Yz": "99", "%Mz": "07", "%Dz": "11", "%hz": "06", "%sz": "00",
+            "%Ms": "Jul", "%Ml": "July", "%Ds": "Sun", "%Dl": "Sunday", "%Yp": chr(99),
+            "%Mp": chr(7), "%Dp": chr(11),
+        }
+        for fmt, want in cases.items():
+            self.assertEqual(out(f'DATE({j}:"{fmt}")'), want + "\n", fmt)
+
+    def test_date_examples(self):
+        self.assertEqual(out('DATE(JUL(1999,7,11),18.5:"%Mz/%Dz/%Yz")'), "07/11/99\n")
+        self.assertEqual(out('DATE(JUL(1999,7,11),18.5)'), "07/11/99\n")
+        self.assertEqual(out('DATE(JUL(1999,7,11),18.5:"%Dl, %Ml %Dz, %Y")'), "Sunday, July 11, 1999\n")
+        self.assertEqual(out('DATE(JUL(1999,7,11),18.5:"%h:%mz %p")'), "6:30 PM\n")
+
+    def test_date_null_today_and_errors(self):
+        import datetime
+        self.assertEqual(out('"["+DATE(-1)+"]"'), "[]\n")
+        self.assertEqual(out('DATE(0:"%Y")'), f"{datetime.date.today().year}\n")
+        self.assertEqual(run_source('X$=DATE(5,ERR=H)\nEND\nH: PRINT ERR\n'), "41\n")
+        self.assertEqual(run_source('SETERR H\nX$=DATE(JUL(2000,1,1):"%Q")\nEND\nH: PRINT ERR\n'), "45\n")
