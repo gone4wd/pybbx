@@ -176,3 +176,8 @@ Out of scope now: everything in section 0.3.
 | 9 | `CALL` argument that is `NAME=value` | `CALL` args are expressions, so `A=3` compares | The grammar reads `IDENT=expr` in a `CALL` argument list as an option, so only `ERR=` is allowed and `CALL "p",A=3` is error 45 instead of a comparison | L |
 
 Not found by the sample but worth knowing: a program that calls itself, deep `CALL` nesting (limit 100 here), and `RUN` from inside a called program are untested against real BBx.
+
+## 8. Full microerp test pass (task #28, 2026-11-28)
+`tests/test_microerp_full.py` adds 22 scenarios: bad and blank menu choices at every level; customer and item add, duplicate, over-long key, delete rules and list ordering; order line validation, tax rounding, credit-limit boundary, view and invoice; report edge cases (empty files, reorder boundary, average); trapped error keeps channels usable; input ending mid-order; second run keeps data and the order counter; the real command line; a 120-order run (6-digit key ordering, about 1s). Suite: 275 passing.
+- **No new interpreter bugs found** in this pass. The only failures were wrong test expectations (mask padding of numeric output, scripted input out of step with the menu loops).
+- Not covered: multiple or duplicate keys (#7), cursor addressing (#16), record locking (#20), since the micro ERP does not use them.
