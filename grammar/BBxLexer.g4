@@ -4,12 +4,13 @@ options { caseInsensitive = true; }
 
 // ---- Statement keywords ----
 LET     : 'LET';
-PRINT   : 'PRINT';
+PRINT   : 'PRINT' | '?';
 INPUT   : 'INPUT';
 IF      : 'IF';
 THEN    : 'THEN';
 ELSE    : 'ELSE';
 ENDIF   : 'ENDIF';
+FI      : 'FI';
 FOR     : 'FOR';
 TO      : 'TO';
 STEP    : 'STEP';
@@ -73,7 +74,7 @@ COLON   : ':';
 
 // ---- Literals / names ----
 NUMBER   : DIGIT+ ('.' DIGIT*)? | '.' DIGIT+ ;
-STRING   : '"' ~["\r\n]* '"' ;
+STRING   : '"' ( ~["\r\n] | '""' )* '"' ;
 MNEMONIC : '\'' [A-Z]+ '\'' ;
 FIELDREF : [A-Z] [A-Z0-9_]* '.' [A-Z] [A-Z0-9_]* [$%]? ;   // template field: REC.NAME$ or REC.AMOUNT
 FNNAME   : 'FN' [A-Z0-9_]* [$%]? ;          // user-defined function name (FNxxx)

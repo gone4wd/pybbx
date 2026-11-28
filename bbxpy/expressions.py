@@ -3,7 +3,7 @@
 import datetime
 from decimal import Decimal, InvalidOperation
 from .errors import BBxError
-from .values import ZERO, ONE
+from .values import ZERO, ONE, unquote
 from .program import Frame, Func
 from .masks import format_mask, format_string_mask
 
@@ -25,7 +25,7 @@ class ExpressionMixin:
         return Decimal(ctx.NUMBER().getText())
 
     def visitStringLit(self, ctx):
-        return ctx.STRING().getText()[1:-1]
+        return unquote(ctx.STRING().getText())
 
     def visitVariable(self, ctx):
         name = ctx.IDENT().getText().upper()

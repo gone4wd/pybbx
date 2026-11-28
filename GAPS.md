@@ -12,8 +12,8 @@ The doc was read through a page summarizer, so a detail the summary left out may
 
 | # | Area | Doc | Code | Sev |
 |---|---|---|---|---|
-| 1 | `FOR`/`NEXT` | The test happens at `NEXT`, so the body always runs at least once | The test happens at `FOR`, so `FOR I=5 TO 1` runs zero times (a test asserts this) | H |
-| 2 | `PRINT` vs `WRITE` | `WRITE` ends every field with a linefeed. `PRINT` ends the list with one linefeed unless the list ends in a comma, and puts a space before an unformatted number. (The PRINT page also says the two are identical, which the WRITE page contradicts.) | Both behave as PRINT without the leading space; the WRITE one-linefeed-per-field rule is not implemented | H |
+| 1 | `FOR`/`NEXT` | The test happens at `NEXT`, so the body always runs at least once | **Fixed.** The test is at `NEXT` | done |
+| 2 | `PRINT` vs `WRITE` | `WRITE` ends every field with a linefeed. `PRINT` ends the list with one linefeed unless the list ends in a comma, and puts a space before an unformatted number. (The PRINT page also says the two are identical, which the WRITE page contradicts.) | **Partly fixed.** `WRITE` now ends every field with a linefeed. The leading space before a `PRINT`ed number is not added because the PRINT page's own example shows none (EXTENSIONS C22), and an empty `PRINT` still prints a linefeed (C23) | partly |
 | 3 | `AND` / `OR` | Called "logical operators" in the operator docs; bitwise work is done by the functions `AND()`, `IOR()`, `XOR()`, `NOT()` | Operators are bitwise on integers (EXTENSIONS C3) | M |
 | 4 | Error trapping order | END=, DOM=, then a function-level `ERR=`, then a statement-level `ERR=`, then `SETERR` | END=, DOM=, statement `ERR=`, `SETERR`. Built-in functions do not accept `ERR=` | M |
 | 5 | `SETERR` / `RETRY` | Taking an error branch saves the current `SETERR` and resets it to zero; `RETRY` restores it; errors and retries do not nest | `SETERR` is kept as is, nothing is saved or reset | M |
@@ -24,23 +24,23 @@ The doc was read through a page summarizer, so a detail the summary left out may
 | 10 | Unassigned variables | Numbers are 0 and strings are null, and SETOPTS can change this | Same defaults; SETOPTS not implemented | L |
 | 11 | `TIM` | Fractional hours (`14.50`) | Fractional hours, rounded to `PRECISION`. Matches | ok |
 | 12 | `DIM A$(n)` | The page says `DIM A$(5,"*")` equals `LET A$="*****"`, and `DIM` does not make a simple string fixed-length | `DIM A$(n)` makes a fixed-length string (my design); the fill argument is not accepted | M |
-| 13 | `IF` | One-line form with `ELSE` and a closing `FI`/`ENDIF`; "ELSE pairs with the most recent THEN that has no ELSE"; the multi-line block form is a BBj feature | Block `IF` works (BBj behavior); `FI` is not recognized; nested one-line pairing is untested | M |
+| 13 | `IF` | One-line form with `ELSE` and a closing `FI`/`ENDIF`; "ELSE pairs with the most recent THEN that has no ELSE"; the multi-line block form is a BBj feature | Block `IF` works (BBj behavior); **`FI` is now accepted**; nested one-line pairing is untested | partly |
 | 14 | `PRECISION` default | The page states no default and guarantees 16 digits | Default 2 (my choice, unverified) | M |
 
 ## 2. Syntax the grammar does not accept
 
 | # | Feature | Doc | Sev |
 |---|---|---|---|
-| 1 | `FI` as a synonym for `ENDIF` | IF page | M |
-| 2 | `?` as an alias for `PRINT` | PRINT page | L |
-| 3 | `""` inside a string for a literal quote | Strings page: `"The "" is a funny character"` | M |
+| 1 | ~~`FI` as a synonym for `ENDIF`~~ **done** | IF page | done |
+| 2 | ~~`?` as an alias for `PRINT`~~ **done** | PRINT page | done |
+| 3 | ~~`""` inside a string for a literal quote~~ **done** | Strings page | done |
 | 4 | Hex string constants `$50524F2F35$` and `$$` | Strings page | M |
 | 5 | Mnemonics with parameters, such as `'BOX'(10,12,4,4)` or `'FONT'("pica")`, and names of 2 to 16 characters with digits and underscores | Strings page; my lexer takes only letters | M |
 | 6 | `@(x,y)` and `@(x)` cursor positioning in output and input lists | WRITE and INPUT pages | M |
 | 7 | Numeric constants with exponents (`3.14E-2`) and a leading `+`/`-` or `.` | Numeric constants page; my lexer lacks the exponent | M |
 | 8 | Array bounds `DIM B[-5:20,100]`, at most three dimensions, string arrays `DIM A$[10:20](10,"*")` | DIM page; mine takes only upper bounds and does not limit dimensions | M |
 | 9 | `DIM` fill argument: `DIM A$(9,"A")` | DIM page | L |
-| 10 | Output items with masks: `PRINT X:"$##,###.00"` and `string:mask` | WRITE page | H |
+| 10 | ~~Output items with masks: `PRINT X:"$##,###.00"` and `string:mask`~~ **done** (this made `:` a mask introducer, so `:` no longer separates statements) | WRITE page | done |
 | 11 | `array[ALL]` and `*` (null field) as output or input items | WRITE and READ pages | M |
 | 12 | `IOLIST` and `IOL=` | READ and WRITE pages | M |
 | 13 | Channel options other than ERR/END/DOM/KEY/MODE: `KNUM=`, `IND=`, `DIR=`, `TIM=`, `SIZ=`, `LEN=`, `TBL=` | READ and WRITE pages | M |
@@ -93,7 +93,7 @@ These areas exist in the interpreter but I did not read their pages: `SWITCH`/`C
 
 ## 6. Suggested order
 
-1. Fix what changes everyday results: `FOR`/`NEXT` at-least-once, `PRINT`/`WRITE` differences, `PRINT` item masks (`num:mask`), `FI`, the `""` quote escape.
+1. ~~Fix what changes everyday results~~ done: `FOR`/`NEXT` at-least-once, `WRITE` linefeeds, item masks, `FI`, `?`, the `""` quote escape. Left open: the `PRINT` leading space and the empty-`PRINT` linefeed, where the pages conflict.
 2. Make the grammar accept documented spellings: `?`, hex strings, exponents, bounds in `DIM`, `@()` positioning, parameterized mnemonics.
 3. Error handling: function-level `ERR=`, `SETERR` save/reset/restore with `RETRY`, error 47 for substrings.
 4. Replace the bitwise `AND`/`OR` operators with logical ones and add `AND()`, `IOR()`, `XOR()`, `NOT()`.

@@ -48,9 +48,7 @@ class ControlMixin:
             raise BBxError(45, "FOR step cannot be zero")
         self._set_var(name, start)
         self.for_state[self.pc] = (limit, step)
-        first = self._get_var(name)
-        if (step > 0 and first > limit) or (step < 0 and first < limit):
-            self._jump(s.end_idx + 1)
+        # The loop test happens at NEXT, so the body always runs at least once (FOR page).
 
     def visitNextStmt(self, ctx):
         s = self.stmts[self.pc]

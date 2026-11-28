@@ -10,6 +10,7 @@ from .program import Stmt, Func
 from bbxgen.BBxParser import BBxParser
 
 P = BBxParser  # short alias for parse-tree context classes
+from .values import unquote
 
 
 class LoaderMixin:
@@ -65,7 +66,7 @@ class LoaderMixin:
             self.data_marks.append((idx, len(self.data)))
             for item in sctx.dataItem():
                 if item.STRING() is not None:
-                    self.data.append(item.STRING().getText()[1:-1])
+                    self.data.append(unquote(item.STRING().getText()))
                 else:
                     val = Decimal(item.NUMBER().getText())
                     self.data.append(-val if item.MINUS() is not None else val)

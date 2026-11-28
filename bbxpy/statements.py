@@ -2,7 +2,7 @@
 
 from decimal import Decimal, InvalidOperation
 from .errors import BBxError
-from .values import BBxArray, Template, fmt_num
+from .values import BBxArray, Template, fmt_num, unquote
 
 from bbxgen.BBxParser import BBxParser
 
@@ -16,7 +16,8 @@ class StatementMixin:
         self._assign(ctx.lvalue(), self.visit(ctx.expr()))
 
     def visitPrintStmt(self, ctx):
-        self._do_print(ctx.printList(), self._write_console, lambda: self.console_col)
+        self._do_print(ctx.printList(), self._write_console, lambda: self.console_col,
+                       per_field_lf=ctx.op.type == P.WRITE)
 
     def _store_input(self, lvalues, read_line):
         for lv in lvalues:
@@ -38,7 +39,7 @@ class StatementMixin:
 
     def visitInputStmt(self, ctx):
         if ctx.STRING() is not None:
-            self._write_console(ctx.STRING().getText()[1:-1])
+            self._write_console(unquote(ctx.STRING().getText()))
 
         def read_line():
             self.out.flush() if hasattr(self.out, "flush") else None

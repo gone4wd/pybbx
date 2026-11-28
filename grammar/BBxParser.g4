@@ -9,8 +9,8 @@ line    : lineNumber? label? statementList? NEWLINE ;
 lineNumber : NUMBER ;
 label      : IDENT COLON ;
 
-// BBx separates statements with ';'. ':' is also accepted here as an extension.
-statementList : statement ((SEMI | COLON) statement)* (SEMI | COLON)? ;
+// BBx separates statements with ';'. ':' is not a separator: it introduces an output mask (PRINT x:"##0").
+statementList : statement (SEMI statement)* SEMI? ;
 
 statement
     : LET? lvalue EQ expr                                        # assignStmt
@@ -19,10 +19,10 @@ statement
     | op=(PRINT | WRITE) RECORD ioOpts expr                      # writeRecordStmt
     | INPUT (STRING COMMA)? lvalueList                           # inputStmt
     | INPUT ioOpts lvalueList                                    # inputFileStmt
-    | IF expr THEN statementList (ELSE statementList)?           # ifInlineStmt
+    | IF expr THEN statementList (ELSE statementList)? FI?        # ifInlineStmt
     | IF expr THEN                                               # ifBlockStmt
     | ELSE                                                       # elseStmt
-    | ENDIF                                                      # endifStmt
+    | (ENDIF | FI)                                               # endifStmt
     | FOR IDENT EQ expr TO expr (STEP expr)?                     # forStmt
     | NEXT IDENT?                                                # nextStmt
     | WHILE expr                                                 # whileStmt
@@ -70,7 +70,7 @@ exprList   : expr (COMMA expr)* ;
 
 // Items are separated by ','. A trailing ',' suppresses the newline (unverified against BBx).
 printList  : printItem (COMMA printItem?)* ;
-printItem  : expr | MNEMONIC ;
+printItem  : expr (COLON expr)? | MNEMONIC ;   // expr:mask applies a STR() mask
 
 // (channel [, OPTION=value]*)
 ioOpts     : LPAREN expr (COMMA ioOpt)* RPAREN ;

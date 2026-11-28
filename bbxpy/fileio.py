@@ -5,6 +5,9 @@ import sqlite3
 from typing import Any, Dict, Optional
 from .errors import BBxError
 from .files import KeyedStore, Channel
+from bbxgen.BBxParser import BBxParser
+
+P = BBxParser  # short alias for parse-tree context classes
 
 
 class FileMixin:
@@ -73,11 +76,12 @@ class FileMixin:
             c = self._channel(ch)
             if c.kind == "keyed":
                 plist = ctx.printList()
-                items = [i for i in plist.printItem() if i.expr() is not None] if plist else []
-                values = [self.visit(i.expr()) for i in items]
+                items = [i for i in plist.printItem() if i.MNEMONIC() is None] if plist else []
+                values = [self._item_value(i) for i in items]
                 c.records[self._key(opts, c)] = values
                 return
-            self._do_print(ctx.printList(), lambda t: self._write_channel(c, t), lambda: c.col)
+            self._do_print(ctx.printList(), lambda t: self._write_channel(c, t), lambda: c.col,
+                           per_field_lf=ctx.op.type == P.WRITE)
         self._guarded(opts, action)
 
     def visitInputFileStmt(self, ctx):

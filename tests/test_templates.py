@@ -75,9 +75,9 @@ class RecordIO(unittest.TestCase):
     def test_keyed_records_persist_and_read_back(self):
         tpl = 'DIM R$:"NAME:C(10),BAL:N(8.2)"\n'
         self.run_here(tpl + '''MKEYED "c.dat",10,0,100; OPEN (1)"c.dat"
-R.NAME$="Alice" : R.BAL=100.25
+R.NAME$="Alice"; R.BAL=100.25
 WRITE RECORD (1,KEY="A1")R$
-R.NAME$="Bob" : R.BAL=7
+R.NAME$="Bob"; R.BAL=7
 WRITE RECORD (1,KEY="B2")R$
 CLOSE (1)
 ''')
@@ -109,7 +109,7 @@ D: PRINT
     def test_text_file_records(self):
         src = '''DIM R$:"ID:N(3),TAG:C(5)"
 SERIAL "r.txt"; OPEN (1)"r.txt"
-R.ID=5 : R.TAG$="x"
+R.ID=5; R.TAG$="x"
 WRITE RECORD (1)R$
 CLOSE (1)
 OPEN (1)"r.txt"

@@ -4,7 +4,7 @@ This file lists everything in the interpreter that is **not** documented BBx/BBj
 
 **Rule for maintainers:** any feature, syntax or behavior that is not in the BASIS documentation (documentation.basis.cloud) gets an entry here in the same change that adds it. When a step removes or replaces one, update its status below instead of deleting the row.
 
-Last updated after step 4 (verification pass). Source of truth for "documented": the BASIS help pages checked on 2026-11-28.
+Last updated after the everyday-results fixes (GAPS.md step 1). Source of truth for "documented": the BASIS help pages checked on 2026-11-28.
 
 Status values: **keep** (deliberate extension), **remove** (planned removal), **replace** (wrong behavior that will be changed to match the docs), **unverified** (might be correct; not confirmed).
 
@@ -12,7 +12,7 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 
 | # | Feature | What it does | Why it exists | Status |
 |---|---|---|---|---|
-| A1 | `:` as a statement separator | `A=1 : B=2` works alongside the documented `;` | Keeps programs written for the first version running | keep |
+| A1 | `:` as a statement separator | Removed: `:` after a print item now means an output mask (documented), so it cannot also separate statements | | removed |
 | A2 | Bare `DEFAULT` | Same as the documented `CASE DEFAULT` inside `SWITCH` | Convenience; I originally wrote it this way | keep |
 | A3 | `TRIM(s$)` | Strips leading and trailing spaces | Reading a `C(n)` template field returns the padded width | keep |
 | A4 | `VAL(s$)` | Lenient string to number (empty string is 0) | I used it before finding that BBx uses `NUM()`; `NUM()` now exists | keep (extension; `NUM` is the documented one) |
@@ -62,3 +62,7 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 | C19 | `NUM` accepts only plain decimals (`+`/`-`, digits, one point) | The page defers to "numeric constant rules" and the SETOPTS OPTS value; hex and exponents not supported |
 | C20 | `OPEN` detects a keyed file by the SQLite file header, and `MODE=""` is accepted as no option | Not in the docs; `MODE` with any text gives 152 |
 | C21 | `RETURN` without `GOSUB` is error 47 (was 43, which the docs use for masks) | My own number |
+| C22 | `PRINT` puts no space before an unformatted number | The WRITE page says it does; the PRINT page example (`?a` shows `50`) shows none. Not changed |
+| C23 | `PRINT` with no list prints a linefeed | The WRITE page says an empty output list produces no linefeed. Not changed |
+| C24 | `WRITE` ends every field with a linefeed, including the last | From the WRITE page; to a serial file this means one field per line |
+| C25 | `FI` after an inline `IF` ends its scope; a standalone `FI` is the same as `ENDIF` | IF page; the page shows only the inline form |

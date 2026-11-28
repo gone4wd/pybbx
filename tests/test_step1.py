@@ -31,8 +31,10 @@ NEXT N
         # CASE 0 has no BREAK, so it falls through into CASE 1 (documented behavior)
         self.assertEqual(out(src), "one\none\ntwo\nother\n")
 
-    def test_semicolon_and_colon_both_separate(self):
-        self.assertEqual(out('A=1; B=2 : PRINT A+B'), "3\n")
+    def test_semicolon_separates_and_colon_is_not_a_separator(self):
+        self.assertEqual(out('A=1; B=2; PRINT A+B'), "3\n")
+        with self.assertRaises(BBxSyntaxError):
+            Interpreter().load('A=1 : B=2')
 
     def test_trailing_separator_is_allowed(self):
         self.assertEqual(out('PRINT "x";'), "x\n")
@@ -86,7 +88,7 @@ class WriteIsPrint(unittest.TestCase):
         return run_source(src, base_dir=self.tmp.name)
 
     def test_write_to_console(self):
-        self.assertEqual(out('WRITE "hi",1+1'), "hi2\n")
+        self.assertEqual(out('WRITE "hi",1+1'), "hi\n2\n")
 
     def test_print_and_write_to_text_file(self):
         src = '''SERIAL "t.txt"; OPEN (1)"t.txt"

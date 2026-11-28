@@ -23,14 +23,14 @@ also work with the standard Java tool, but I have not run them through it.
 
 | Area | Features |
 |---|---|
-| Program form | optional line numbers, labels (`NAME:`), `;` statement separator (`:` also accepted as an extension), `\` line continuation, `REM`, case-insensitive keywords |
+| Program form | optional line numbers, labels (`NAME:`), `;` statement separator (`:` is not a separator; after a print item it introduces a mask, `PRINT X:"##0.00"`), `\` line continuation, `REM`, case-insensitive keywords |
 | Data | decimal numbers with `PRECISION n` (default 2), strings, `%` integer vars, arrays `DIM A[10]`, `M[3,4]`, `S$[5]` (indexes 0..n), fixed-length strings `DIM A$(20)`, substrings `A$(2,3)` for read and assignment |
 | Control | `IF..THEN..ELSE` (single line), `IF..THEN`/`ELSE`/`ENDIF` blocks, `FOR/NEXT/STEP`, `WHILE/WEND`, `REPEAT/UNTIL`, `SWITCH/CASE/CASE DEFAULT/BREAK/SWEND` (falls through without BREAK; bare `DEFAULT` accepted as an extension), `GOTO`, `GOSUB/RETURN`, `ON n GOTO/GOSUB`, `END`, `STOP` |
 | Functions | `DEF FNx(a,b)=expr` and multi-line `DEF FNx(..)` ... `RETURN v` ... `FNEND` (recursion works) |
 | Builtins | LEN STR NUM VAL* CHR TRIM* ASC UCS LCS PAD SUB POS HTA ATH BIN DEC INT IPT FPT ABS SGN SQR SIN COS TAN ATN LOG EXP RND ROUND MIN MAX MOD TAB ERRMES, plus `TIM`, `DAY`, `ERR` (*`TRIM` and `VAL` are extensions, not BBx functions) |
 | Formatting | `STR(n:mask)` numeric masks and `STR(s$:mask)` string masks per the BASIS pages (error 43 when a value does not fit), `'CS' 'LF' 'CR' 'BEEP'` mnemonics |
 | String templates | `DIM R$:"NAME:C(14),BAL:N(10.2)"` or `DIM R$:T$` with the template in a variable; fields `R.NAME$` (character) and `R.BAL` (numeric) for read and assignment, including `INPUT`/`READ` targets; `READ RECORD` / `WRITE RECORD` move the whole record string to or from keyed and text files |
-| I/O | `PRINT`/`WRITE` (the same verb, as in the BASIS docs), `PRINT RECORD`/`WRITE RECORD`, `INPUT`, `READ/DATA/RESTORE`; files created with `SERIAL "name"` or `MKEYED "name",keysize,records,recsize`, then `OPEN (ch)"name"`, `PRINT (ch)`, `INPUT (ch)`, `READ/WRITE/REMOVE (ch,KEY=k)`, `CLOSE (ch)`; option branches `END=` (error 2), `DOM=` (error 11), `ERR=` (anything else), checked in that order |
+| I/O | `PRINT` and `WRITE` (`?` is `PRINT`; `WRITE` ends every field with a linefeed, `PRINT` ends the list with one; items may carry a mask, `num:mask` or `string:mask`), `PRINT RECORD`/`WRITE RECORD`, `INPUT`, `READ/DATA/RESTORE`; files created with `SERIAL "name"` or `MKEYED "name",keysize,records,recsize`, then `OPEN (ch)"name"`, `PRINT (ch)`, `INPUT (ch)`, `READ/WRITE/REMOVE (ch,KEY=k)`, `CLOSE (ch)`; option branches `END=` (error 2), `DOM=` (error 11), `ERR=` (anything else), checked in that order |
 | Errors | `SETERR label`, `SETERR 0`, `RETRY`, `ERR`, `ERRMES(n)` |
 
 **What is not real BBx:** see [EXTENSIONS.md](EXTENSIONS.md) for the full list of extensions, invented behavior and unverified items. It is updated with every change.
@@ -60,7 +60,7 @@ Still open (step 4): test-by-test page citations for the older tests, error numb
 * `AND`/`OR` are bitwise on integers and share one precedence level (unverified; see EXTENSIONS.md C3). Comparisons give 1 or 0.
 * `DEF FN` functions are registered when the program loads. Only parameters are local; all other variables are global.
 * `PRINT (1)-5` is read as an expression, not a channel (the ambiguity resolves in favour of the expression).
-* In a single-line `IF ... THEN a : GOSUB x : b`, statements after a `GOSUB` inside the same THEN branch are skipped on return.
+* In a single-line `IF ... THEN a; GOSUB x; b`, statements after a `GOSUB` inside the same THEN branch are skipped on return.
 * Block statements (`FOR`, `IF` block, `WHILE`, ...) are not allowed inside a single-line `IF`; this is reported as a syntax error.
 
 ## Not implemented
@@ -96,7 +96,8 @@ Still open (step 4): test-by-test page citations for the older tests, error numb
 | Area | Status | Where |
 |---|---|---|
 | Operator precedence, `AND`/`OR`, `!`, `PRECISION` range | Page (`!` return values: partly) | test_step2 |
-| `PRINT`/`WRITE` identical, `PRINT RECORD`, `;` separator, `SWITCH`/`CASE DEFAULT` | Page | test_step1 |
+| `PRINT RECORD`, `;` separator, `SWITCH`/`CASE DEFAULT` | Page | test_step1 |
+| `FOR`/`NEXT` always runs once, `WRITE` linefeed per field, `num:mask` output items, `FI`, `""` quote escape, `?` | Page (`PRINT` leading space and empty `PRINT`: conflicting pages, not done) | test_step5 |
 | `DIM A$:B$` string templates | Page | test_step1, test_templates |
 | `END=`/`DOM=`/`ERR=` order, errors 2, 11, 12 | Page | test_step1 |
 | `STR` numeric and string masks | Page (floating character width: partly) | test_step3 |

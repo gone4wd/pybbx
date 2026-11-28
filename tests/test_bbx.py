@@ -82,8 +82,9 @@ class Control(unittest.TestCase):
         src = "FOR I=1 TO 2\nFOR J=3 TO 1 STEP -1\nPRINT I*10+J,\nNEXT J\nNEXT I\nPRINT"
         self.assertEqual(out(src), "13121123" "2221\n")
 
-    def test_for_zero_iterations(self):
-        self.assertEqual(out("FOR I=5 TO 1\nPRINT \"x\"\nNEXT I\nPRINT \"done\""), "done\n")
+    def test_for_body_runs_once_even_when_the_range_is_empty(self):
+        """FOR page: the loop test is made at NEXT, so the body always runs at least once."""
+        self.assertEqual(out("FOR I=5 TO 1\nPRINT \"x\"\nNEXT I\nPRINT \"done\""), "x\ndone\n")
 
     def test_while_repeat(self):
         src = "I=0\nWHILE I<3\nI=I+1\nWEND\nPRINT I\nREPEAT\nI=I-1\nUNTIL I<=0\nPRINT I"
@@ -132,7 +133,7 @@ NEXT N
         src = '''10 GOSUB SUB1
 20 GOSUB 100
 30 GOTO DONE
-SUB1: PRINT "sub1" : RETURN
+SUB1: PRINT "sub1"; RETURN
 100 PRINT "line100"
 110 RETURN
 DONE: PRINT "done"
@@ -153,10 +154,10 @@ PRINT
         self.assertEqual(out(src), "abnone\n")
 
     def test_multi_statement_line_and_continuation(self):
-        self.assertEqual(out('A=1:B=2:PRINT A+B\nPRINT "x",\\\n"y"'), "3\nxy\n")
+        self.assertEqual(out('A=1;B=2;PRINT A+B\nPRINT "x",\\\n"y"'), "3\nxy\n")
 
     def test_case_insensitive(self):
-        self.assertEqual(out('print "hi" : a$="x" : Print A$'), "hi\nx\n")
+        self.assertEqual(out('print "hi"; a$="x"; Print A$'), "hi\nx\n")
 
 
 class Data(unittest.TestCase):

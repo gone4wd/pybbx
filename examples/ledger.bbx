@@ -23,10 +23,10 @@ CLOSE (1)
 END
 
 ADD:
-    R.NAME$="Alice Smith" : R.CITY$="Boston"  : R.BAL=1520.5
+    R.NAME$="Alice Smith"; R.CITY$="Boston" ; R.BAL=1520.5
     WRITE RECORD (1,KEY="C001")R$
-    R.NAME$="Bob Jones"   : R.CITY$="Denver"  : R.BAL=87.25
+    R.NAME$="Bob Jones"  ; R.CITY$="Denver" ; R.BAL=87.25
     WRITE RECORD (1,KEY="C002")R$
-    R.NAME$="Carol White" : R.CITY$="Austin"  : R.BAL=20300
+    R.NAME$="Carol White"; R.CITY$="Austin" ; R.BAL=20300
     WRITE RECORD (1,KEY="C003")R$
 RETURN

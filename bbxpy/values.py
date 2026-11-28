@@ -73,3 +73,8 @@ class Template:
             self.fields[name] = (kind, offset, width, dec)
             offset += width
         self.total = offset
+
+
+def unquote(text: str) -> str:
+    """Body of a string constant; a doubled quote stands for one quote."""
+    return text[1:-1].replace('""', '"')
