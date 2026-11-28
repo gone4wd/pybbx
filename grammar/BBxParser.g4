@@ -17,8 +17,9 @@ statement
     | op=(PRINT | WRITE) printList?                              # printStmt
     | op=(PRINT | WRITE) ioOpts printList?                       # printFileStmt
     | op=(PRINT | WRITE) RECORD ioOpts expr                      # writeRecordStmt
-    | INPUT (inputPrompt COMMA)* lvalueList                      # inputStmt
-    | INPUT ioOpts lvalueList                                    # inputFileStmt
+    | INPUT inputList                                            # inputStmt
+    | INPUT ioOpts inputList                                     # inputFileStmt
+    | IOLIST printList                                           # iolistStmt
     | IF expr THEN statementList (ELSE statementList)? FI?        # ifInlineStmt
     | IF expr THEN                                               # ifBlockStmt
     | ELSE                                                       # elseStmt
@@ -40,9 +41,9 @@ statement
     | RETURN expr?                                               # returnStmt
     | ON expr (GOTO | GOSUB) target (COMMA target)*              # onStmt
     | DIM dimItem (COMMA dimItem)*                               # dimStmt
-    | (READ | DREAD) lvalueList                                  # readDataStmt   // READ is an extension; DREAD is the BBx verb
+    | (READ | DREAD) inputList                                  # readDataStmt   // READ is an extension; DREAD is the BBx verb
     | EXITTO target                                              # exittoStmt
-    | READ ioOpts lvalueList?                                    # readFileStmt
+    | READ ioOpts inputList?                                    # readFileStmt
     | READ RECORD ioOpts lvalue                                  # readRecordStmt
     | DATA dataItem (COMMA dataItem)*                            # dataStmt
     | RESTORE target?                                            # restoreStmt
@@ -76,10 +77,28 @@ printList  : printItem (COMMA printItem?)* ;
 printItem  : expr (COLON expr)?               // expr:mask applies a STR() mask
            | mnemonic
            | atPos
+           | IDENT LBRACK ALL RBRACK              // array[ALL]: every element, one field each
+           | STAR                                 // null field
+           | IOL EQ target                        // items of the IOLIST at that line
            ;
 mnemonic   : MNEMONIC (LPAREN exprList RPAREN)? ;   // 'CS' or 'BOX'(10,12,4,4)
 atPos      : AT LPAREN expr (COMMA expr)? RPAREN ;  // @(col) or @(col,row)
-inputPrompt : STRING | mnemonic | atPos ;
+// Input lists (READ / INPUT / DREAD): variables are read, everything else is output.
+inputList  : inputItem (COMMA inputItem)* ;
+inputItem
+    : lvalue (COLON LPAREN verifyItem (COMMA verifyItem)* RPAREN)?   # inVar
+    | IDENT LBRACK ALL RBRACK                                       # inAll
+    | STAR                                                          # inSkip
+    | IOL EQ target                                                 # inIol
+    | mnemonic                                                      # inMnemonic
+    | atPos                                                         # inAt
+    | STRING                                                        # inText
+    ;
+verifyItem
+    : (STRING | HEXSTRING) EQ target              # verifyMatch   // "FRED"=2100: branch when the input equals it
+    | IDENT EQ expr COMMA expr                    # verifyLen     // LEN=min,max
+    | expr                                        # verifyRange   // numeric range / decimals
+    ;
 
 // (channel [, OPTION=value]*)
 ioOpts     : LPAREN expr (COMMA ioOpt)* RPAREN ;

@@ -19,18 +19,6 @@ class StatementMixin:
         self._do_print(ctx.printList(), self._write_console, lambda: self.console_col,
                        per_field_lf=ctx.op.type == P.WRITE)
 
-    def _store_input(self, lvalues, read_line):
-        for lv in lvalues:
-            line = read_line()
-            name = self._lvalue_name(lv)
-            if self._is_str(name):
-                self._assign(lv, line)
-            else:
-                try:
-                    self._assign(lv, Decimal(line.strip()))
-                except InvalidOperation:
-                    raise BBxError(26, f"not a number: {line!r}")
-
     @staticmethod
     def _lvalue_name(lv) -> str:
         if isinstance(lv, P.FieldLvalueContext):
@@ -38,22 +26,19 @@ class StatementMixin:
         return lv.IDENT().getText().upper()
 
     def visitInputStmt(self, ctx):
-        for prompt in ctx.inputPrompt():
-            if prompt.STRING() is not None:
-                self._write_console(unquote(prompt.STRING().getText()))
-            elif prompt.mnemonic() is not None:
-                self._write_console(self._mnemonic_text(prompt.mnemonic()))
-            else:
-                self._write_console(self._at_text(prompt.atPos(), self.console_col))
+        self._console_input(ctx.inputList())
 
+    def _console_input(self, ilist):
+        """INPUT / READ from the console: prompts and mnemonics print as they are reached."""
         def read_line():
-            self.out.flush() if hasattr(self.out, "flush") else None
+            if hasattr(self.out, "flush"):
+                self.out.flush()
             line = self.inp.readline()
             if line == "":
                 raise BBxError(2, "end of input")
             self.console_col = 0
             return line.rstrip("\r\n")
-        self._store_input(ctx.lvalueList().lvalue(), read_line)
+        self._feed(self._make_entries(ilist), read_line, self._write_console, lambda: self.console_col)
 
     def visitDimStmt(self, ctx):
         for item in ctx.dimItem():
@@ -101,15 +86,14 @@ class StatementMixin:
         pass
 
     def visitReadDataStmt(self, ctx):
-        for lv in ctx.lvalueList().lvalue():
+        def next_item():
             if self.data_ptr >= len(self.data):
                 raise BBxError(46)
             item = self.data[self.data_ptr]
             self.data_ptr += 1
-            name = self._lvalue_name(lv)
-            if self._is_str(name) and isinstance(item, Decimal):
-                item = fmt_num(item)
-            self._assign(lv, item)
+            return item
+        self._feed(self._make_entries(ctx.inputList()), next_item, self._write_console,
+                   lambda: self.console_col)
 
     def visitRestoreStmt(self, ctx):
         """RESTORE lineref / RESTORE 0 (RESTORE page): the line need not exist or hold DATA;

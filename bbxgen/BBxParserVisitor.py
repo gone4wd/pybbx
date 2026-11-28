@@ -63,6 +63,11 @@ class BBxParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by BBxParser#iolistStmt.
+    def visitIolistStmt(self, ctx:BBxParser.IolistStmtContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by BBxParser#ifInlineStmt.
     def visitIfInlineStmt(self, ctx:BBxParser.IfInlineStmtContext):
         return self.visitChildren(ctx)
@@ -318,8 +323,58 @@ class BBxParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by BBxParser#inputPrompt.
-    def visitInputPrompt(self, ctx:BBxParser.InputPromptContext):
+    # Visit a parse tree produced by BBxParser#inputList.
+    def visitInputList(self, ctx:BBxParser.InputListContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#inVar.
+    def visitInVar(self, ctx:BBxParser.InVarContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#inAll.
+    def visitInAll(self, ctx:BBxParser.InAllContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#inSkip.
+    def visitInSkip(self, ctx:BBxParser.InSkipContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#inIol.
+    def visitInIol(self, ctx:BBxParser.InIolContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#inMnemonic.
+    def visitInMnemonic(self, ctx:BBxParser.InMnemonicContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#inAt.
+    def visitInAt(self, ctx:BBxParser.InAtContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#inText.
+    def visitInText(self, ctx:BBxParser.InTextContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#verifyMatch.
+    def visitVerifyMatch(self, ctx:BBxParser.VerifyMatchContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#verifyLen.
+    def visitVerifyLen(self, ctx:BBxParser.VerifyLenContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#verifyRange.
+    def visitVerifyRange(self, ctx:BBxParser.VerifyRangeContext):
         return self.visitChildren(ctx)
 
 

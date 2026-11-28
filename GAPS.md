@@ -42,11 +42,11 @@ The doc was read through a page summarizer, so a detail the summary left out may
 | 8 | ~~Array bounds `DIM B[-5:20,100]`, at most three dimensions, string arrays `DIM A$[10:20](10,"*")`~~ **done** | DIM page; mine takes only upper bounds and does not limit dimensions | done |
 | 9 | ~~`DIM` fill argument: `DIM A$(9,"A")`~~ **done** | DIM page | done |
 | 10 | ~~Output items with masks: `PRINT X:"$##,###.00"` and `string:mask`~~ **done** (this made `:` a mask introducer, so `:` no longer separates statements) | WRITE page | done |
-| 11 | `array[ALL]` and `*` (null field) as output or input items | WRITE and READ pages | M |
-| 12 | `IOLIST` and `IOL=` | READ and WRITE pages | M |
+| 11 | ~~`array[ALL]` and `*` (null field) as output or input items~~ **done** | WRITE and READ pages | done |
+| 12 | ~~`IOLIST` and `IOL=`~~ **done** (nesting, input/output split) | READ, WRITE and IOLIST pages | done |
 | 13 | Channel options other than ERR/END/DOM/KEY/MODE: `KNUM=`, `IND=`, `DIR=`, `TIM=`, `SIZ=`, `LEN=`, `TBL=` | READ and WRITE pages | M |
-| 14 | `INPUT` with `@()` and mnemonics in the prompt, `INPUT (ch)@(5,20),'CE',"NAME:"` and verify options after a variable (`N$:("FRED"=2100)`) | READ page examples | M |
-| 15 | Integer variables (`%` suffix semantics: 32-bit, no overflow check) | Numeric precision page. My lexer allows the `%` suffix, but values are decimals | L |
+| 14 | ~~`INPUT` with `@()`/mnemonics in the list and verify options (`N$:("FRED"=2100)`, `LEN=a,b`, numeric range)~~ **done**; channel 0 is the console. Failed verify is an error (45), not a re-prompt | READ page | done |
+| 15 | ~~Integer variables~~ **done**: storing a non-integer or a value outside 32 bits is error 41 (number is my choice) | Integer Variables page | done |
 | 16 | ~~Parentheses instead of brackets for arrays (`A(1)`), which PRO/5 converts~~ **done** | Numeric constants page | done |
 
 ## 3. Verbs on the documentation list that are not implemented

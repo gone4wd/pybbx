@@ -18,10 +18,11 @@ from .output import OutputMixin
 from .fileio import FileMixin
 from .control import ControlMixin
 from .statements import StatementMixin
+from .iolist import IoListMixin
 
 
 class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, BuiltinsMixin,
-                  OutputMixin, FileMixin, ControlMixin, StatementMixin, BBxParserVisitor):
+                  OutputMixin, FileMixin, ControlMixin, StatementMixin, IoListMixin, BBxParserVisitor):
     """Walks the ANTLR parse tree; the behaviour lives in the mixins."""
 
     def __init__(self, stdin=None, stdout=None, base_dir: Optional[str] = None):

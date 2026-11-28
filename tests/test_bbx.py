@@ -43,8 +43,11 @@ class Expressions(unittest.TestCase):
             out("PRINT 1/0")
         self.assertEqual(cm.exception.code, 40)
 
-    def test_integer_variable_truncates(self):
-        self.assertEqual(out("I% = 7.9\nPRINT I%"), "7\n")
+    def test_integer_variable_rejects_a_fraction(self):
+        """Integer Variables page: storing a non-integer in A% is an error (number 41 is my choice)."""
+        self.assertEqual(out("I% = 7\nPRINT I%"), "7\n")
+        with self.assertRaises(BBxRuntimeError):
+            out("I% = 7.9\nPRINT I%")
 
 
 class Strings(unittest.TestCase):

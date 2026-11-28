@@ -131,7 +131,17 @@ class RuntimeMixin:
         if not isinstance(value, Decimal):
             raise BBxError(26, f"{name} needs a number")
         if name.endswith("%"):
-            value = value.to_integral_value(rounding=ROUND_DOWN)
+            value = self._integer_value(value)
+        return value
+
+    @staticmethod
+    def _integer_value(value: Decimal) -> Decimal:
+        """Integer variables (Integer Variables and Arrays page): storing a non-integer is an
+        error. The page gives no number, so 41 is used; values are 32-bit."""
+        if value != value.to_integral_value():
+            raise BBxError(41, f"{value} is not an integer")
+        if not -2**31 <= value < 2**31:
+            raise BBxError(41, f"{value} does not fit in 32 bits")
         return value
 
     def _get_var(self, name: str):
@@ -179,7 +189,7 @@ class RuntimeMixin:
             if not arr.is_string and not isinstance(value, Decimal):
                 raise BBxError(26, f"{name} needs a number")
             if name.endswith("%"):
-                value = value.to_integral_value(rounding=ROUND_DOWN)
+                value = self._integer_value(value)
             arr.set(idx, value)
         elif isinstance(lv, P.FieldLvalueContext):
             self._set_field(lv.FIELDREF().getText(), value)

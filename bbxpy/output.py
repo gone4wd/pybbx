@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 from .masks import format_mask, format_string_mask
+from .errors import BBxError
 from .values import TabMarker, fmt_num
 from .files import Channel
 
@@ -58,6 +59,43 @@ class OutputMixin:
             val = format_string_mask(val, mask) if isinstance(val, str) else format_mask(self._num(val), mask)
         return val
 
+    def _print_one(self, child, write, get_col, per_field_lf: bool, depth: int = 0):
+        """Output one print item: expression, mask, mnemonic, @(), array[ALL], * or IOL=."""
+        if child.mnemonic() is not None:
+            write(self._mnemonic_text(child.mnemonic()))
+            return
+        if child.atPos() is not None:
+            write(self._at_text(child.atPos(), get_col()))
+            return
+        if child.ALL() is not None:
+            for val in self._all_values(child.IDENT().getText().upper()):
+                self._write_value(val, write, get_col, per_field_lf)
+            return
+        if child.STAR() is not None:  # null field: nothing to print; WRITE still ends the field
+            if per_field_lf:
+                write("\n")
+            return
+        if child.IOL() is not None:
+            if depth > 50:
+                raise BBxError(45, "IOLIST nesting too deep")
+            for sub in self._iolist_items(child.target(), depth):
+                self._print_one(sub, write, get_col, per_field_lf, depth + 1)
+            return
+        self._write_value(self._item_value(child), write, get_col, per_field_lf)
+
+    @staticmethod
+    def _write_value(val, write, get_col, per_field_lf: bool):
+        if isinstance(val, TabMarker):
+            pad = val.column - get_col()
+            if pad > 0:
+                write(" " * pad)
+        elif isinstance(val, Decimal):
+            write(fmt_num(val))
+        else:
+            write(val)
+        if per_field_lf:
+            write("\n")
+
     def _do_print(self, plist, write, get_col, per_field_lf=False):
         """PRINT ends the list with one linefeed unless it ends with a comma; WRITE ends every field with one."""
         newline = True
@@ -65,23 +103,7 @@ class OutputMixin:
             for child in plist.getChildren():
                 if isinstance(child, P.PrintItemContext):
                     newline = True
-                    if child.mnemonic() is not None:
-                        write(self._mnemonic_text(child.mnemonic()))
-                        continue
-                    if child.atPos() is not None:
-                        write(self._at_text(child.atPos(), get_col()))
-                        continue
-                    val = self._item_value(child)
-                    if isinstance(val, TabMarker):
-                        pad = val.column - get_col()
-                        if pad > 0:
-                            write(" " * pad)
-                    elif isinstance(val, Decimal):
-                        write(fmt_num(val))
-                    else:
-                        write(val)
-                    if per_field_lf:
-                        write("\n")
+                    self._print_one(child, write, get_col, per_field_lf)
                 else:  # separator token
                     newline = False
         if newline and not per_field_lf:

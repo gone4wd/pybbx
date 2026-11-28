@@ -16,6 +16,7 @@ ERROR_MESSAGES = {
     24: "Function ended without RETURN",
     26: "STRING/NUMBER MISMATCH",   # text shown on the BASIS NUM() page
     40: "Division by zero",
+    41: "Invalid integer",
     42: "Array not dimensioned",
     43: "Mask error",
     44: "Function not defined",

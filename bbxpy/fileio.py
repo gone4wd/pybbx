@@ -68,12 +68,12 @@ class FileMixin:
         ch, opts = self._ioopts(ctx.ioOpts())
 
         def action():
+            if ch == 0:  # channel 0 is the console
+                return self._do_print(ctx.printList(), self._write_console, lambda: self.console_col,
+                                      per_field_lf=ctx.op.type == P.WRITE)
             c = self._channel(ch)
             if c.kind == "keyed":
-                plist = ctx.printList()
-                items = [i for i in plist.printItem() if i.mnemonic() is None and i.atPos() is None] if plist else []
-                values = [self._item_value(i) for i in items]
-                c.records[self._key(opts, c)] = values
+                c.records[self._key(opts, c)] = self._field_values(ctx.printList())
                 return
             self._do_print(ctx.printList(), lambda t: self._write_channel(c, t), lambda: c.col,
                            per_field_lf=ctx.op.type == P.WRITE)
@@ -83,6 +83,8 @@ class FileMixin:
         ch, opts = self._ioopts(ctx.ioOpts())
 
         def action():
+            if ch == 0:  # channel 0 is the console
+                return self._console_input(ctx.inputList())
             c = self._channel(ch)
             if c.kind != "text":
                 raise BBxError(17, f"channel {ch} is not a serial file")
@@ -92,7 +94,7 @@ class FileMixin:
                 if line == "":
                     raise BBxError(2, f"channel {ch}")
                 return line.rstrip("\r\n")
-            self._store_input(ctx.lvalueList().lvalue(), read_line)
+            self._feed(self._make_entries(ctx.inputList()), read_line)
         self._guarded(opts, action)
 
     def visitOpenStmt(self, ctx):
@@ -230,6 +232,9 @@ class FileMixin:
         rec = self._str(self.visit(ctx.expr()))
 
         def action():
+            if ch == 0:  # channel 0 is the console
+                return self._do_print(ctx.printList(), self._write_console, lambda: self.console_col,
+                                      per_field_lf=ctx.op.type == P.WRITE)
             c = self._channel(ch)
             if c.kind == "keyed":
                 c.records[self._key(opts, c)] = [rec]
@@ -241,14 +246,25 @@ class FileMixin:
         ch, opts = self._ioopts(ctx.ioOpts())
 
         def action():
+            if ch == 0:  # channel 0 is the console
+                return self._console_input(ctx.inputList())
             c = self._channel(ch)
             if c.kind != "keyed":
                 raise BBxError(17, f"channel {ch} is not a keyed file")
             key = self._pick_key(c, ch, opts)
-            if ctx.lvalueList() is None:
+            if ctx.inputList() is None:
                 return
-            fields = c.records[key]
-            for i, lv in enumerate(ctx.lvalueList().lvalue()):
-                name = self._lvalue_name(lv)
-                self._assign(lv, fields[i] if i < len(fields) else self._default(name))
+            fields = iter(c.records[key])
+            self._feed_keyed(self._make_entries(ctx.inputList()), lambda: next(fields, None))
         self._guarded(opts, action)
+
+    def _feed_keyed(self, entries, next_field):
+        """Fields of a stored record: a missing field is the variable's default; output items are
+        ignored because output during input is only allowed on terminals (READ page)."""
+        for entry in entries:
+            if entry[0] == "var":
+                _, name, setter, verify = entry
+                raw = next_field()
+                setter(self._default(name) if raw is None else self._verified(name, raw, verify))
+            elif entry[0] == "skip":
+                next_field()

@@ -93,3 +93,11 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 - `AND()`, `IOR()`, `XOR()`, `NOT()` work on strings bit by bit, as the pages describe. Unequal lengths are my error 45 (the pages say "must be the same length" but give no number). They accept `ERR=` like other built-ins.
 - Strings are Python text here, so each character is treated as one byte (code 0 to 255).
 - `!()` is the same as the `!` operator (BBj documents `!` as the replacement; PRO/5 documents `!()`).
+
+## Item lists and integer variables (task #19)
+- A failed `LEN=min,max` or numeric-range verify is error 45, and a failed integer store is error 41. The pages give no numbers. Real BBx re-prompts on the console; this interpreter raises the error instead.
+- `*` on output writes an empty field. The pages say only that it is a null field.
+- Output items in a `READ` from a keyed file (text, mnemonics, `@()`) are ignored, since the READ page allows output during input only on terminals.
+- `READ`/`INPUT` from channel 0 reads the console, and `PRINT (0)` writes it. Other channel-0 behaviour (TCB, terminal modes) is not modelled.
+- A missing `IOL=` target is error 20 (the page says only "an error").
+- `ALL`, `IOL` and `IOLIST` are now reserved words and cannot be variable names.
