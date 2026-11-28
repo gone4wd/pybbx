@@ -50,6 +50,13 @@ FNEND   : 'FNEND';
 FNERR   : 'FNERR';
 END     : 'END';
 STOP    : 'STOP';
+CALL    : 'CALL';
+ENTER   : 'ENTER';
+EXIT    : 'EXIT';
+RUN     : 'RUN';
+RELEASE : 'RELEASE';
+RESET   : 'RESET';
+WAIT    : 'WAIT';
 SERIAL  : 'SERIAL';
 MKEYED  : 'MKEYED';
 

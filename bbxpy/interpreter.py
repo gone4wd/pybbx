@@ -4,6 +4,7 @@ import math
 import os
 import random
 import sys
+import time
 from typing import Any, Dict, List, Optional
 from bbxgen.BBxParserVisitor import BBxParserVisitor
 from .values import BBxArray, Template
@@ -19,10 +20,11 @@ from .fileio import FileMixin
 from .control import ControlMixin
 from .statements import StatementMixin
 from .iolist import IoListMixin
+from .calls import CallMixin
 
 
 class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, BuiltinsMixin,
-                  OutputMixin, FileMixin, ControlMixin, StatementMixin, IoListMixin, BBxParserVisitor):
+                  OutputMixin, FileMixin, ControlMixin, StatementMixin, IoListMixin, CallMixin, BBxParserVisitor):
     """Walks the ANTLR parse tree; the behaviour lives in the mixins."""
 
     def __init__(self, stdin=None, stdout=None, base_dir: Optional[str] = None):
@@ -31,6 +33,10 @@ class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, Bui
         self.base_dir = base_dir or os.getcwd()
         self.console_col = 0
         self.rng = random.Random()
+        self.sleep = time.sleep
+        self.released = False
+        self.call_stack: List[str] = []
+        self.default_prec = 16
         self._reset_state()
 
         self.builtins = {
@@ -88,3 +94,8 @@ class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, Bui
         self.next_pc = 0
         self.jumped = False
         self.running = False
+        self.call_args = None  # CALL arguments waiting for ENTER (None: not called)
+        self.call_caller = None
+        self.entered = False
+        self.linked: List[tuple] = []  # (caller variable, ENTER variable) by-reference pairs
+        self.exit_code = 0

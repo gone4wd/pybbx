@@ -43,8 +43,7 @@ class RuntimeMixin:
 
     def _run(self, start: int, frame: Frame, top: bool):
         pc = start
-        n = len(self.stmts)
-        while self.running and pc < n and not frame.returned:
+        while self.running and pc < len(self.stmts) and not frame.returned:
             stmt = self.stmts[pc]
             self.pc = pc
             self.next_pc = pc + 1

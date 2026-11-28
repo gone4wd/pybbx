@@ -24,6 +24,7 @@ ERROR_MESSAGES = {
     46: "Out of DATA",
     47: "Substring or subscript out of range",
     49: "Statement not valid here",
+    127: "Escape",
     152: "Unsupported MODE option",
     48: "Template or field not defined",
 }

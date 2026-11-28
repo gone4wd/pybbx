@@ -61,7 +61,23 @@ statement
     | FNERR expr                                                 # fnerrStmt
     | END                                                        # endStmt
     | STOP                                                       # stopStmt
+    | CALL expr (COMMA callArg)*                                 # callStmt
+    | ENTER (enterArg (COMMA enterArg)*)?                        # enterStmt
+    | EXIT expr?                                                 # exitStmt
+    | RUN (expr (COMMA ioOpt)?)?                                 # runStmt
+    | RELEASE                                                    # releaseStmt
+    | RESET                                                      # resetStmt
+    | WAIT expr                                                  # waitStmt
     ;
+
+callArg    : IDENT LBRACK ALL RBRACK  # callAll
+           | ioOpt                    # callOpt
+           | expr                     # callVal
+           ;
+enterArg   : IDENT LBRACK ALL RBRACK  # enterAll
+           | ioOpt                    # enterOpt
+           | IDENT                    # enterVar
+           ;
 
 createArgs : expr (COMMA createArg)* ;
 createArg  : ioOpt | expr ;

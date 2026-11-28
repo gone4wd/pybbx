@@ -104,3 +104,17 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 
 ## PRECISION default
 - The default is 16, as you asked. The Numeric Precision page names no default, only that 16 digits are guaranteed. `PRECISION n` keeps n decimal places, so `10/3` prints `3.3333333333333333` until a program sets a smaller value.
+
+## Calling programs and control verbs (task #21)
+Pages read: CALL, ENTER, EXIT, RUN, RESET, WAIT. The RELEASE base page was not reachable.
+- `CALL "file::LABEL",args`: the label goes inside the string, as the RUN page example shows. `ERR=` is the only option. A missing label is error 21 (CALL page); a missing file is 12 (my number).
+- By-reference arguments are copied in at `ENTER` and copied back when the called program returns, including after an error. Real BBx links the variables directly, so a callee that reads the caller's variable through a global would see no difference here only because variables are not shared. `X[ALL]` arrays are shared directly.
+- `ENTER` mismatches: argument count is error 45 and type is error 26 (the page gives no numbers). A second `ENTER` is 49. `ENTER` with no list shares all variables and is error 45 if the caller passed arguments, 49 if the program already made data.
+- An error in the called program that it does not trap leaves the call as that error, so the caller's `ERR=` sees the same number. `EXIT n` does the same with n (127 is escape).
+- `EXIT` in a program that was not called just ends it. `ENTER` outside a `CALL` is only valid with no list.
+- Saved and restored across a CALL: variables, ERR/SETERR/RETRY information, precision, GOSUB and FOR stacks, DATA pointer. Channels and the console are shared. Nesting is limited to 100.
+- `RUN file` replaces the program, clears variables, RESET information and DATA, and keeps channels open. The RUN page says nothing about what is cleared, so this is my choice. A RUN inside a called program gives up the by-reference copy-back.
+- `RELEASE` ends the whole run, callers included, and does not close anything beyond what the normal end of a run closes.
+- `RESET` returns precision to this interpreter's default of 16, not the 2 the RESET page names, to match the PRECISION default above. It also clears the GOSUB and FOR state of the current level.
+- `WAIT` accepts any non-negative number of seconds (the page says 0 to 255 and "some systems" allow longer).
+- `CONTINUE`, `CLEAR`, `BEGIN`, `START`, `SETESC`, `XCALL`, `LOAD` and console-mode `RUN` are not done.

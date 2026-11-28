@@ -51,14 +51,14 @@ The doc was read through a page summarizer, so a detail the summary left out may
 
 ## 3. Verbs on the documentation list that are not implemented
 
-Implemented: `LET`, `PRINT`, `DREAD`, `EXITTO`, `IOLIST`, `WRITE`, `INPUT`, `IF`, `FOR`/`NEXT`, `WHILE`/`WEND`, `REPEAT`/`UNTIL`, `SWITCH`/`CASE`/`SWEND`, `BREAK`, `GOTO`, `GOSUB`, `RETURN`, `ON`, `DIM`, `READ`, `DATA`/`RESTORE` (checked only by my own tests), `OPEN`, `CLOSE`, `REMOVE`, `SETERR`, `RETRY`, `PRECISION`, `DEF`/`FNEND`, `END`, `STOP`, `SERIAL`, `MKEYED`.
+Implemented: `CALL`, `ENTER`, `EXIT`, `RUN`, `RELEASE`, `RESET`, `WAIT`, `LET`, `PRINT`, `DREAD`, `EXITTO`, `IOLIST`, `WRITE`, `INPUT`, `IF`, `FOR`/`NEXT`, `WHILE`/`WEND`, `REPEAT`/`UNTIL`, `SWITCH`/`CASE`/`SWEND`, `BREAK`, `GOTO`, `GOSUB`, `RETURN`, `ON`, `DIM`, `READ`, `DATA`/`RESTORE` (checked only by my own tests), `OPEN`, `CLOSE`, `REMOVE`, `SETERR`, `RETRY`, `PRECISION`, `DEF`/`FNEND`, `END`, `STOP`, `SERIAL`, `MKEYED`.
 
 Missing, grouped by what they would take:
 
 | Group | Verbs |
 |---|---|
-| Control flow | `EXIT`, `CONTINUE`, `RELEASE`, `RESET`, `WAIT` (`EXITTO` added as a plain branch) |
-| Calling programs | `CALL`, `ENTER`, `XCALL`, `RUN`, `LOAD`, `MERGE`, `PROGRAM`, `EXECUTE`, `START` |
+| Control flow | `CONTINUE`, `CLEAR`, `BEGIN`, `START`, `SETESC`/`ESCAPE` (`EXIT`, `RELEASE`, `RESET`, `WAIT` done in task #21; `EXITTO` is a plain branch) |
+| Calling programs | `XCALL`, `LOAD`, `MERGE`, `PROGRAM`, `EXECUTE`, `START` (`CALL`, `ENTER`, `RUN` done in task #21; `RUN` without a name is console-only) |
 | Data | `CLEAR`, `REDIM`, `STRING`, `FIELD`, `FLOATINGPOINT`, `SETOPTS` (`IOLIST` done) |
 | Files | `EXTRACT`, `FIND`, `INPUTE`, `INPUTN`, `LOCK`, `UNLOCK`, `FILE`, `FILEOPT`, `CHANOPT`, `INITFILE`, `INDEXED`, `DIRECT`, `SORT`, `XKEYED`, `VKEYED`, `JKEYED`, `JOPEN`, `JERASE`, `XFILE`, `CISAM`, `ERASE`, `RENAME`, `CHDIR`, `MKDIR`, `RMDIR`, `PREFIX`, `SETDRIVE`, `TABLE`, `SELECT` |
 | Errors and tracing | `ESCAPE`, `ESCON`/`ESCOFF`, `SETESC`, `SETTRACE`, `ENDTRACE`, `DUMP` |

@@ -268,6 +268,71 @@ class BBxParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by BBxParser#callStmt.
+    def visitCallStmt(self, ctx:BBxParser.CallStmtContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#enterStmt.
+    def visitEnterStmt(self, ctx:BBxParser.EnterStmtContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#exitStmt.
+    def visitExitStmt(self, ctx:BBxParser.ExitStmtContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#runStmt.
+    def visitRunStmt(self, ctx:BBxParser.RunStmtContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#releaseStmt.
+    def visitReleaseStmt(self, ctx:BBxParser.ReleaseStmtContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#resetStmt.
+    def visitResetStmt(self, ctx:BBxParser.ResetStmtContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#waitStmt.
+    def visitWaitStmt(self, ctx:BBxParser.WaitStmtContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#callAll.
+    def visitCallAll(self, ctx:BBxParser.CallAllContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#callOpt.
+    def visitCallOpt(self, ctx:BBxParser.CallOptContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#callVal.
+    def visitCallVal(self, ctx:BBxParser.CallValContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#enterAll.
+    def visitEnterAll(self, ctx:BBxParser.EnterAllContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#enterOpt.
+    def visitEnterOpt(self, ctx:BBxParser.EnterOptContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#enterVar.
+    def visitEnterVar(self, ctx:BBxParser.EnterVarContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by BBxParser#createArgs.
     def visitCreateArgs(self, ctx:BBxParser.CreateArgsContext):
         return self.visitChildren(ctx)
