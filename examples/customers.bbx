@@ -1,0 +1,29 @@
+REM Keyed-file demo: a tiny customer ledger with formatted output
+PRECISION 2
+RECNO=1
+MKEYED "customers.dat",10,0,100; OPEN (1)"customers.dat"
+
+GOSUB ADDCUST
+CLOSE (1)
+OPEN (1)"customers.dat"
+
+PRINT PAD("ID",6),PAD("NAME",12),PAD("BALANCE",12,"R")
+PRINT PAD("",30,"L","-")
+LOOP:
+    READ (1,END=DONE)NAME$,BAL
+    PRINT PAD(STR(RECNO),6),PAD(NAME$,12),STR(BAL:"$##,##0.00")
+    TOTAL=TOTAL+BAL
+    RECNO=RECNO+1
+GOTO LOOP
+
+DONE:
+PRINT PAD("",30,"L","-")
+PRINT PAD("TOTAL",18),STR(TOTAL:"$##,##0.00")
+CLOSE (1)
+END
+
+ADDCUST:
+    WRITE (1,KEY="C001")"Alice Smith",1520.5
+    WRITE (1,KEY="C002")"Bob Jones",87.25
+    WRITE (1,KEY="C003")"Carol White",20300
+RETURN

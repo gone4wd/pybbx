@@ -1,0 +1,64 @@
+# Extensions and deviations from BBx
+
+This file lists everything in the interpreter that is **not** documented BBx/BBj behavior, so it is always clear what is real BBx and what is mine.
+
+**Rule for maintainers:** any feature, syntax or behavior that is not in the BASIS documentation (documentation.basis.cloud) gets an entry here in the same change that adds it. When a step removes or replaces one, update its status below instead of deleting the row.
+
+Last updated after step 4 (verification pass). Source of truth for "documented": the BASIS help pages checked on 2026-11-28.
+
+Status values: **keep** (deliberate extension), **remove** (planned removal), **replace** (wrong behavior that will be changed to match the docs), **unverified** (might be correct; not confirmed).
+
+## A. Deliberate extensions (not in BBx)
+
+| # | Feature | What it does | Why it exists | Status |
+|---|---|---|---|---|
+| A1 | `:` as a statement separator | `A=1 : B=2` works alongside the documented `;` | Keeps programs written for the first version running | keep |
+| A2 | Bare `DEFAULT` | Same as the documented `CASE DEFAULT` inside `SWITCH` | Convenience; I originally wrote it this way | keep |
+| A3 | `TRIM(s$)` | Strips leading and trailing spaces | Reading a `C(n)` template field returns the padded width | keep |
+| A4 | `VAL(s$)` | Lenient string to number (empty string is 0) | I used it before finding that BBx uses `NUM()`; `NUM()` now exists | keep (extension; `NUM` is the documented one) |
+| A5 | `NOT` and `XOR` operators | Logical not, exclusive or | The docs list only `AND` and `OR` (negation is `!`/`!()`) | removed in step 2 (`!` is the documented negation) |
+| A6 | Keyed files stored in SQLite | `MKEYED` creates, `OPEN` opens a SQLite database (table `records(k, v)`, table `meta`); every write is committed at once; keys sort in binary order | Stand-in for BBx's binary keyed file format, which has no public layout | keep (never a BBx file; supersedes the JSON files of earlier versions, which now open as text) |
+| A9 | `MKEYED fileid,keysize,records,recsize` only | Segmented `[field:offset:len]` key definitions, flags (D, N, U ...) are not supported; `records` and `recsize` are ignored; the key size limit is enforced | Documented form 1 is the only one that fits an SQLite stand-in | keep |
+| A10 | `SERIAL` / `MKEYED` / `OPEN` ignore everything about the on-disk layout | A serial file is a plain UTF-8 text file; `PRINT (ch)` writes at the current position and `INPUT (ch)` reads lines | Real serial files are binary records | keep |
+| A7 | `--tree` command-line flag | Prints the ANTLR parse tree | Debugging the grammar | keep |
+| A8 | `run_source()` helper | Runs a program from a Python string | Used by the tests | keep |
+
+## B. Invented behavior that differs from the docs (will be replaced)
+
+| # | Feature | Mine | Documented | Planned in |
+|---|---|---|---|---|
+| B1 | `OPEN` `MODE=` | `"R"`, `"W"`, `"A"`, `"K"` choose how a file is opened | `MODE=` is a system-dependent option string (for example `"COPIES=7"`); an unsupported value gives error 152; files are created separately | **resolved in step 3** |
+| B2 | `PAD(s,n,align,fill)` | align is 0, 1 or 2 | align is `"L"`, `"C"` or `"R"` | **resolved in step 3** |
+| B3 | `RND(-n)` | seeds and returns 0 | seeds and returns a value from 0 up to (not including) 1 | **resolved in step 3** |
+| B4 | `STR(n:mask)` | custom mask engine; 5 of 8 documented examples fail | `$` and `-` float against the first digit, `%` is a literal, `CR`/`DR`/`BDR` suffixes | **resolved in step 3** |
+| B5 | `-2^2`, `2^3^2` | -4 and 512 | 4 and 64 (unary minus binds highest; all operators go left to right) | **resolved in step 2** |
+| B6 | `AND` / `OR` precedence | `AND` binds tighter | same precedence, left to right | **resolved in step 2** |
+| B7 | `PRECISION n` range | now 0 to 255, or -1 | 0 to 16, or -1 for floating point (BBj allows more) | **resolved in step 2** |
+| B8 | Error numbers | 14, 15, 17, 20, 21, 40-42, 44-48 are my own | confirmed: 2, 11, 12, 26 (`NUM` mismatch), 43 (mask), 152 (unsupported `MODE`); `FNEND` reached is 24 | step 4 |
+| B9 | Error messages | uncaught errors print as `!ERROR=n at line L (TEXT)`, the format shown on the NUM() page; only the text of error 26 (`STRING/NUMBER MISMATCH`) is taken from the docs, all other texts are mine | BBj messages differ; no official list was reachable | partly resolved in step 4 |
+
+## C. Unverified (might be real BBx; not confirmed)
+
+| # | Feature | Note |
+|---|---|---|
+| C1 | `PRINT` items separated by `,` that simply concatenate; trailing `,` suppresses the newline | The pages I found did not describe BBx PRINT separators |
+| C2 | Template field type `N(w.d)` (decimals) | Docs show `N(3)`; decimal syntax not confirmed |
+| C3 | `AND` / `OR` as bitwise operators on integers | Docs say only "logical operators" |
+| C4 | `'CS'`, `'LF'`, `'CR'`, `'BEEP'` mnemonics and their output | Mnemonics exist in BBx; my escape-sequence mapping is a guess |
+| C5 | `PAD` default alignment and truncation | Pending B2 |
+| C6 | `TIM` and `DAY` values | `DAY` returns `mm/dd/yy`; `TIM` returns hours as a decimal; not checked |
+| C7 | `INPUT` reading whole lines | Real BBx INPUT has field terminators and other options |
+| C8 | Block `IF ... THEN` / `ELSE` / `ENDIF` and single-line `IF` with `ELSE` | Check against the IF verb page |
+| C9 | `RESTORE` with a label, `ON n GOTO/GOSUB`, `RETRY`, `SETERR 0` | Not checked page by page |
+| C10 | Sequential `READ (ch)` on a keyed file returns records in sorted key order | Real keyed-file behavior depends on the file type |
+| C11 | `!expr` returns 1 when expr is 0, else 0; binds like unary minus | Docs say only that it "inverts the logical meaning" |
+| C12 | Unary plus `+x` | Accepted; not confirmed in the docs |
+| C13 | `PRECISION -1` (floating point) | Approximated with 16-digit decimals; real BBx prints binary floating point (E notation) |
+| C14 | `PAD` default type L, default pad character space, truncation to `len`, a third argument that is not L/C/R used as the pad character | The page states none of this; the last rule is inferred from its `PAD("A",6,"_")` example |
+| C15 | `STR` floating character when the page output looks shorter than the mask | The page prints `$3,352.30` for a 10-character mask; I keep the leading blank (the web page collapses spaces) |
+| C16 | `#` after the decimal point | Always a digit here; the docs make it depend on SETOPTS byte 4 bit 4 |
+| C17 | `.` in a mask when no digit is shown | Always printed when the mask has decimal places |
+| C18 | Error 43 for string-mask mismatch, error 12 for creating an existing file, 45 for other wrong arguments | Numbers not given on the pages |
+| C19 | `NUM` accepts only plain decimals (`+`/`-`, digits, one point) | The page defers to "numeric constant rules" and the SETOPTS OPTS value; hex and exponents not supported |
+| C20 | `OPEN` detects a keyed file by the SQLite file header, and `MODE=""` is accepted as no option | Not in the docs; `MODE` with any text gives 152 |
+| C21 | `RETURN` without `GOSUB` is error 47 (was 43, which the docs use for masks) | My own number |

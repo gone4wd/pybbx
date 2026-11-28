@@ -1,0 +1,24 @@
+REM A tour: blocks, functions, error trapping, substrings
+DEF FNFACT(N)
+    IF N<=1 THEN RETURN 1
+    RETURN N*FNFACT(N-1)
+FNEND
+
+DEF FNTITLE$(S$)=UCS(S$(1,1))+LCS(S$(2))
+
+FOR I=1 TO 5
+    PRINT I,"! = ",FNFACT(I)
+NEXT I
+
+PRINT FNTITLE$("bBX bAsIc")
+
+SETERR HANDLER
+PRINT 1/ZERO
+PRINT "after retry"
+STOP
+
+HANDLER:
+    PRINT "trapped error ",ERR,": ",ERRMES(ERR)
+    ZERO=4
+    SETERR 0
+    RETRY

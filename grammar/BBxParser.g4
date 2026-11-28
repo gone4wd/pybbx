@@ -1,0 +1,113 @@
+parser grammar BBxParser;
+
+options { tokenVocab = BBxLexer; }
+
+program : line* EOF ;
+
+line    : lineNumber? label? statementList? NEWLINE ;
+
+lineNumber : NUMBER ;
+label      : IDENT COLON ;
+
+// BBx separates statements with ';'. ':' is also accepted here as an extension.
+statementList : statement ((SEMI | COLON) statement)* (SEMI | COLON)? ;
+
+statement
+    : LET? lvalue EQ expr                                        # assignStmt
+    | op=(PRINT | WRITE) printList?                              # printStmt
+    | op=(PRINT | WRITE) ioOpts printList?                       # printFileStmt
+    | op=(PRINT | WRITE) RECORD ioOpts expr                      # writeRecordStmt
+    | INPUT (STRING COMMA)? lvalueList                           # inputStmt
+    | INPUT ioOpts lvalueList                                    # inputFileStmt
+    | IF expr THEN statementList (ELSE statementList)?           # ifInlineStmt
+    | IF expr THEN                                               # ifBlockStmt
+    | ELSE                                                       # elseStmt
+    | ENDIF                                                      # endifStmt
+    | FOR IDENT EQ expr TO expr (STEP expr)?                     # forStmt
+    | NEXT IDENT?                                                # nextStmt
+    | WHILE expr                                                 # whileStmt
+    | WEND                                                       # wendStmt
+    | REPEAT                                                     # repeatStmt
+    | UNTIL expr                                                 # untilStmt
+    | SWITCH expr                                                # switchStmt
+    | CASE DEFAULT                                               # defaultStmt
+    | CASE expr                                                  # caseStmt
+    | DEFAULT                                                    # defaultStmt   // extension: bare DEFAULT
+    | BREAK                                                      # breakStmt
+    | SWEND                                                      # swendStmt
+    | GOTO target                                                # gotoStmt
+    | GOSUB target                                               # gosubStmt
+    | RETURN expr?                                               # returnStmt
+    | ON expr (GOTO | GOSUB) target (COMMA target)*              # onStmt
+    | DIM dimItem (COMMA dimItem)*                               # dimStmt
+    | READ lvalueList                                            # readDataStmt
+    | READ ioOpts lvalueList?                                    # readFileStmt
+    | READ RECORD ioOpts lvalue                                  # readRecordStmt
+    | DATA dataItem (COMMA dataItem)*                            # dataStmt
+    | RESTORE target?                                            # restoreStmt
+    | OPEN ioOpts expr                                           # openStmt
+    | SERIAL createArgs                                          # serialStmt
+    | MKEYED createArgs                                          # mkeyedStmt
+    | CLOSE ioOpts                                               # closeStmt
+    | REMOVE ioOpts                                              # removeStmt
+    | SETERR target                                              # seterrStmt
+    | RETRY                                                      # retryStmt
+    | PRECISION expr                                             # precisionStmt
+    | DEF FNNAME (LPAREN paramList? RPAREN)? EQ expr             # defInlineStmt
+    | DEF FNNAME (LPAREN paramList? RPAREN)?                     # defBlockStmt
+    | FNEND                                                      # fnendStmt
+    | END                                                        # endStmt
+    | STOP                                                       # stopStmt
+    ;
+
+createArgs : expr (COMMA createArg)* ;
+createArg  : ioOpt | expr ;
+
+target     : IDENT | NUMBER ;
+paramList  : IDENT (COMMA IDENT)* ;
+dataItem   : MINUS? NUMBER | STRING ;
+exprList   : expr (COMMA expr)* ;
+
+// Items are separated by ','. A trailing ',' suppresses the newline (unverified against BBx).
+printList  : printItem (COMMA printItem?)* ;
+printItem  : expr | MNEMONIC ;
+
+// (channel [, OPTION=value]*)
+ioOpts     : LPAREN expr (COMMA ioOpt)* RPAREN ;
+ioOpt      : (IDENT | END) EQ expr ;
+
+lvalue
+    : IDENT LBRACK exprList RBRACK                # arrayLvalue
+    | IDENT LPAREN expr (COMMA expr)? RPAREN      # substrLvalue
+    | FIELDREF                                    # fieldLvalue
+    | IDENT                                       # varLvalue
+    ;
+lvalueList : lvalue (COMMA lvalue)* ;
+
+dimItem
+    : IDENT LBRACK exprList RBRACK                # dimArray
+    | IDENT LPAREN expr RPAREN                    # dimString
+    | IDENT COLON expr                            # dimTemplate   // template string, literal or expression
+    ;
+
+expr
+    : op=(PLUS | MINUS | BANG) expr               # unaryExpr
+    | expr POW expr                               # powExpr
+    | expr op=(STAR | SLASH) expr                 # mulExpr
+    | expr op=(PLUS | MINUS) expr                 # addExpr
+    | expr op=(LT | LE | GT | GE | EQ | NE) expr  # cmpExpr
+    | expr op=(AND | OR) expr                     # logicExpr
+    | primary                                     # primaryExpr
+    ;
+
+primary
+    : NUMBER                                                  # numberLit
+    | STRING                                                  # stringLit
+    | IDENT LPAREN expr COLON expr RPAREN                     # maskCall
+    | FNNAME (LPAREN exprList? RPAREN)?                       # userFnCall
+    | IDENT LPAREN exprList? RPAREN                           # callOrSubstr
+    | IDENT LBRACK exprList RBRACK                            # arrayElem
+    | FIELDREF                                                # fieldRef
+    | IDENT                                                   # variable
+    | LPAREN expr RPAREN                                      # parens
+    ;
