@@ -65,7 +65,7 @@ Still open (step 4): test-by-test page citations for the older tests, error numb
 
 ## Not implemented
 
-`CALL`/`ENTER` between programs, `EXTRACT`/`SELECT`, `IOLIST`/`IOL=`, template field types other than C and N, `CVT`, `MSGBOX`, `ESCAPE`/`SETESC`, `ERASE`, `FILE`, binary file formats, and all BBj features (classes, objects, `BBjAPI()`, GUI, Java interop).
+`EXTRACT`/`SELECT`, template field types other than C and N, `CVT`, `MSGBOX`, `ESCAPE`/`SETESC`, `ERASE`, `FILE`, binary file formats, and all BBj features (classes, objects, `BBjAPI()`, GUI, Java interop).
 
 ## Layout
 
