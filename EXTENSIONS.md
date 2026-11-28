@@ -80,4 +80,4 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 ## DEF FN (task: DEF FN page check)
 - `FNEND` reached at run time is error 24 (DEF page); the message text is mine.
 - `FNERR n` raises error n at the calling expression (DEF page). Error numbers for wrong argument count (45) and type (26) are mine; the pages give none.
-- Parameters are local to the call and restored afterwards. The DEF page says arguments are not dummy variables (`FNA(4)` leaves `Z=4`). I kept local parameters so recursion works; see GAPS.md row 15.
+- **Extension (decided, not BBx):** parameters are local to each call and the caller's variables are left untouched. The DEF page says arguments are not dummy variables (`FNA(4)` leaves `Z=4`). Local parameters were kept on purpose so recursion works, and this is not planned to change.

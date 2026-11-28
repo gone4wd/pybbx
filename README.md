@@ -58,7 +58,7 @@ Still open (step 4): test-by-test page citations for the older tests, error numb
 * `RND(n)` returns an integer 0..n-1 for n > 0; `RND(0)` returns a fraction; `RND(-n)` seeds with n and returns a fraction.
 * `PRINT` items are separated by `,` and simply concatenate; a trailing `,` suppresses the newline. There are no print zones. (Unverified.)
 * `AND`/`OR` are bitwise on integers and share one precedence level (unverified; see EXTENSIONS.md C3). Comparisons give 1 or 0.
-* `DEF FN` functions are registered when the program loads. Only parameters are local; all other variables are global.
+* `DEF FN` functions are registered when the program loads. Only parameters are local to each call (an extension: the DEF page says arguments are not dummy variables); all other variables are global.
 * `PRINT (1)-5` is read as an expression, not a channel (the ambiguity resolves in favour of the expression).
 * In a single-line `IF ... THEN a; GOSUB x; b`, statements after a `GOSUB` inside the same THEN branch are skipped on return.
 * Block statements (`FOR`, `IF` block, `WHILE`, ...) are not allowed inside a single-line `IF`; this is reported as a syntax error.
