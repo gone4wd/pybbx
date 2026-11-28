@@ -1,0 +1,122 @@
+REM Orders: enter, view, invoice, list.
+REM Channels: 1 customers, 2 items, 3 order headers (key = 6-digit number), 4 order lines (key = number + 3-digit line)
+DEF FNEXT(Q,P)=ROUND(Q*P,2)
+DEF FNTAX(A)=ROUND(A*0.0825,2)
+MENU:
+    PRINT ""
+    PRINT "ORDERS"
+    PRINT "  1) Enter order   2) View order   3) Invoice order   4) List orders   5) Back"
+    INPUT "Choice: ",C$
+    SWITCH C$
+    CASE "1"; GOSUB NEWORD; BREAK
+    CASE "2"; GOSUB VIEWORD; BREAK
+    CASE "3"; GOSUB INVOICE; BREAK
+    CASE "4"; GOSUB LISTORD; BREAK
+    CASE "5"; EXIT
+    CASE DEFAULT; PRINT "Please enter 1-5"
+    SWEND
+    GOTO MENU
+
+NEWORD:
+    INPUT "Customer id: ",CID$
+    CID$=UCS(CVS(CID$,3))
+    IF CID$="" THEN RETURN
+    READ (1,KEY=CID$,DOM=NOCUST)CNAME$,CADDR$,TERMS,CREDIT,BAL
+    CALL "lib.bbx::NEXTNO",N
+    CALL "lib.bbx::PADNUM",N,6,ORD$
+    PRINT "Order ",ORD$," for ",CNAME$
+    TOTAL=0
+    L=0
+ASKSKU:
+    INPUT "SKU (blank to finish): ",SKU$
+    SKU$=UCS(CVS(SKU$,3))
+    IF SKU$="" THEN GOTO FINISH
+    READ (2,KEY=SKU$,DOM=NOSKU)DESC$,PRICE,COST,ONHAND,REORDER
+    INPUT "Quantity: ",Q
+    IF Q<=0 THEN PRINT "Quantity must be positive"; GOTO ASKSKU
+    IF Q>ONHAND THEN PRINT "Only ",ONHAND," on hand"; GOTO ASKSKU
+    EXT=FNEXT(Q,PRICE)
+    IF BAL+TOTAL+EXT+FNTAX(TOTAL+EXT)>CREDIT THEN PRINT "Credit limit exceeded"; GOTO ASKSKU
+    L=L+1
+    CALL "lib.bbx::PADNUM",L,3,LN$
+    WRITE (4,KEY=ORD$+LN$)SKU$,Q,PRICE
+    WRITE (2,KEY=SKU$)DESC$,PRICE,COST,ONHAND-Q,REORDER
+    TOTAL=TOTAL+EXT
+    PRINT "  line ",L,": ",DESC$," x ",Q," = ",CVS(STR(EXT:"#,##0.00"),1)
+    GOTO ASKSKU
+NOSKU:
+    PRINT "SKU ",SKU$," not found"
+    GOTO ASKSKU
+FINISH:
+    IF L=0 THEN PRINT "No lines, order ",ORD$," not saved"; RETURN
+    TAX=FNTAX(TOTAL)
+    WRITE (3,KEY=ORD$)CID$,JUL(0,0,0),"OPEN",TOTAL,TAX
+    WRITE (1,KEY=CID$)CNAME$,CADDR$,TERMS,CREDIT,BAL+TOTAL+TAX
+    PRINT "Order ",ORD$," saved: ",CVS(STR(TOTAL:"#,##0.00"),1)," plus tax ",CVS(STR(TAX:"#,##0.00"),1)
+    RETURN
+NOCUST:
+    PRINT "Customer ",CID$," not found"
+    RETURN
+
+VIEWORD:
+    INPUT "Order number: ",N
+    CALL "lib.bbx::PADNUM",N,6,ORD$
+    READ (3,KEY=ORD$,DOM=NOORD)CID$,JD,STATUS$,TOTAL,TAX
+    PRINT "Order ",ORD$,"  customer ",CID$,"  ",DATE(JD:"%Mz/%Dz/%Yz"),"  ",STATUS$
+    L=1
+SHOWLINE:
+    CALL "lib.bbx::PADNUM",L,3,LN$
+    READ (4,KEY=ORD$+LN$,DOM=SHOWEND)SKU$,Q,PRICE
+    PRINT "  ",L,"  ",PAD(SKU$,14),PAD(STR(Q),5,"R"),PAD(STR(FNEXT(Q,PRICE):"#,##0.00"),12,"R")
+    L=L+1
+    GOTO SHOWLINE
+SHOWEND:
+    PRINT "  total ",STR(TOTAL:"#,##0.00"),"  tax ",STR(TAX:"#,##0.00")
+    RETURN
+NOORD:
+    PRINT "Order ",ORD$," not found"
+    RETURN
+
+INVOICE:
+    INPUT "Order number: ",N
+    CALL "lib.bbx::PADNUM",N,6,ORD$
+    READ (3,KEY=ORD$,DOM=NOORD)CID$,JD,STATUS$,TOTAL,TAX
+    READ (1,KEY=CID$)CNAME$,CADDR$,TERMS,CREDIT,BAL
+    PRINT ""
+    PRINT FILL(48,"=")
+    PRINT "INVOICE ",ORD$,TAB(36),DATE(JD:"%Mz/%Dz/%Yz")
+    PRINT FILL(48,"=")
+    PRINT CNAME$
+    PRINT CADDR$
+    PRINT "Due ",DATE(JD+TERMS:"%Mz/%Dz/%Yz")," (net ",TERMS," days)"
+    PRINT FILL(48,"-")
+    L=1
+INVLINE:
+    CALL "lib.bbx::PADNUM",L,3,LN$
+    READ (4,KEY=ORD$+LN$,DOM=INVEND)SKU$,Q,PRICE
+    READ (2,KEY=SKU$,DOM=INVEND)DESC$,P,COST,ONHAND,REORDER
+    PRINT PAD(DESC$,22),PAD(STR(Q),5,"R"),PAD(STR(PRICE:"#,##0.00"),9,"R"),PAD(STR(FNEXT(Q,PRICE):"#,##0.00"),11,"R")
+    L=L+1
+    GOTO INVLINE
+INVEND:
+    PRINT FILL(48,"-")
+    PRINT PAD("Subtotal",37),PAD(STR(TOTAL:"#,##0.00"),11,"R")
+    PRINT PAD("Tax 8.25%",37),PAD(STR(TAX:"#,##0.00"),11,"R")
+    PRINT PAD("TOTAL",37),PAD(STR(TOTAL+TAX:"#,##0.00"),11,"R")
+    WRITE (3,KEY=ORD$)CID$,JD,"INVOICED",TOTAL,TAX
+    RETURN
+
+LISTORD:
+    CALL "lib.bbx::REWIND",3,"orders.dat"
+    PRINT PAD("ORDER",8),PAD("CUSTOMER",10),PAD("DATE",10),PAD("STATUS",10),PAD("TOTAL",12,"R")
+    PRINT FILL(50,"-")
+    N=0
+LOOP:
+    ORD$=KEY(3,END=DONE)
+    READ (3)CID$,JD,STATUS$,TOTAL,TAX
+    PRINT PAD(ORD$,8),PAD(CID$,10),PAD(DATE(JD:"%Mz/%Dz/%Yz"),10),PAD(STATUS$,10),PAD(STR(TOTAL+TAX:"#,##0.00"),12,"R")
+    N=N+1
+    GOTO LOOP
+DONE:
+    PRINT N," order(s)"
+    RETURN

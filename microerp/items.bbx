@@ -1,0 +1,80 @@
+REM Items and stock: add, view, receive stock, delete, list. Channel 2, key = SKU (up to 12)
+DEF FNVALUE(Q,C)=ROUND(Q*C,2)
+MENU:
+    PRINT ""
+    PRINT "ITEMS AND STOCK"
+    PRINT "  1) Add   2) View   3) Receive stock   4) Delete   5) List   6) Back"
+    INPUT "Choice: ",C$
+    SWITCH C$
+    CASE "1"; GOSUB ADDI; BREAK
+    CASE "2"; GOSUB VIEWI; BREAK
+    CASE "3"; GOSUB RECV; BREAK
+    CASE "4"; GOSUB DELI; BREAK
+    CASE "5"; GOSUB LISTI; BREAK
+    CASE "6"; EXIT
+    CASE DEFAULT; PRINT "Please enter 1-6"
+    SWEND
+    GOTO MENU
+
+ADDI:
+    INPUT "SKU: ",SKU$
+    SKU$=UCS(CVS(SKU$,3))
+    IF SKU$="" THEN RETURN
+    IF LEN(SKU$)>12 THEN PRINT "SKU is at most 12 characters"; RETURN
+    READ (2,KEY=SKU$,DOM=NEWI)X$
+    PRINT "SKU ",SKU$," already exists"
+    RETURN
+NEWI:
+    INPUT "Description: ",DESC$
+    INPUT "Price: ",PRICE
+    INPUT "Cost: ",COST
+    INPUT "Reorder level: ",REORDER
+    WRITE (2,KEY=SKU$)DESC$,PRICE,COST,0,REORDER
+    PRINT "Added ",SKU$
+    RETURN
+
+VIEWI:
+    INPUT "SKU: ",SKU$
+    SKU$=UCS(CVS(SKU$,3))
+    READ (2,KEY=SKU$,DOM=NOTI)DESC$,PRICE,COST,ONHAND,REORDER
+    PRINT SKU$,": ",DESC$
+    PRINT "  price ",STR(PRICE:"#,##0.00"),"  cost ",STR(COST:"#,##0.00"),"  on hand ",ONHAND,"  reorder at ",REORDER
+    PRINT "  stock value ",STR(FNVALUE(ONHAND,COST):"#,##0.00")
+    RETURN
+NOTI:
+    PRINT "SKU ",SKU$," not found"
+    RETURN
+
+RECV:
+    INPUT "SKU: ",SKU$
+    SKU$=UCS(CVS(SKU$,3))
+    READ (2,KEY=SKU$,DOM=NOTI)DESC$,PRICE,COST,ONHAND,REORDER
+    INPUT "Quantity received: ",Q
+    IF Q<=0 THEN PRINT "Quantity must be positive"; RETURN
+    WRITE (2,KEY=SKU$)DESC$,PRICE,COST,ONHAND+Q,REORDER
+    PRINT SKU$," now has ",ONHAND+Q," on hand"
+    RETURN
+
+DELI:
+    INPUT "SKU: ",SKU$
+    SKU$=UCS(CVS(SKU$,3))
+    READ (2,KEY=SKU$,DOM=NOTI)DESC$,PRICE,COST,ONHAND,REORDER
+    IF ONHAND<>0 THEN PRINT "Cannot delete: stock is not zero"; RETURN
+    REMOVE (2,KEY=SKU$)
+    PRINT "Deleted ",SKU$
+    RETURN
+
+LISTI:
+    CALL "lib.bbx::REWIND",2,"items.dat"
+    PRINT PAD("SKU",14),PAD("DESCRIPTION",24),PAD("PRICE",10,"R"),PAD("ON HAND",9,"R")
+    PRINT FILL(57,"-")
+    N=0
+LOOP:
+    SKU$=KEY(2,END=DONE)
+    READ (2)DESC$,PRICE,COST,ONHAND,REORDER
+    PRINT PAD(SKU$,14),PAD(DESC$,24),PAD(STR(PRICE:"#,##0.00"),10,"R"),PAD(STR(ONHAND),9,"R")
+    N=N+1
+    GOTO LOOP
+DONE:
+    PRINT N," item(s)"
+    RETURN

@@ -1,0 +1,22 @@
+REM Create the data files on first run and seed the order-number counter
+F$="customers.dat"; K=8; GOSUB MAKE
+F$="items.dat"; K=12; GOSUB MAKE
+F$="orders.dat"; K=6; GOSUB MAKE
+F$="lines.dat"; K=9; GOSUB MAKE
+F$="control.dat"; K=8; GOSUB MAKE
+OPEN (9)"control.dat"
+READ (9,KEY="ORDNO",DOM=SEED)X
+CLOSE (9)
+EXIT
+SEED:
+    WRITE (9,KEY="ORDNO")0
+    CLOSE (9)
+    EXIT
+
+MAKE:
+    OPEN (9,ERR=NEWFILE)F$
+    CLOSE (9)
+    RETURN
+NEWFILE:
+    MKEYED F$,K,0,200
+    RETURN

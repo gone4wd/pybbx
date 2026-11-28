@@ -1,5 +1,8 @@
-__pycache__/
-node_modules/
-package*.json
 *.dat
 *.pyc
+__pycache__/
+examples/*.dat
+inventory/*.dat
+microerp/*.dat
+node_modules/
+package*.json

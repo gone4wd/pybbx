@@ -1,0 +1,75 @@
+REM Reports: stock valuation, low stock, customer balances, sales summary
+DEF FNVALUE(Q,C)=ROUND(Q*C,2)
+MENU:
+    PRINT ""
+    PRINT "REPORTS"
+    PRINT "  1) Stock valuation   2) Low stock   3) Customer balances   4) Sales summary   5) Back"
+    INPUT "Choice: ",C$
+    SWITCH C$
+    CASE "1"; GOSUB VALUATION; BREAK
+    CASE "2"; GOSUB LOWSTOCK; BREAK
+    CASE "3"; GOSUB BALANCES; BREAK
+    CASE "4"; GOSUB SALES; BREAK
+    CASE "5"; EXIT
+    CASE DEFAULT; PRINT "Please enter 1-5"
+    SWEND
+    GOTO MENU
+
+VALUATION:
+    CALL "lib.bbx::REWIND",2,"items.dat"
+    PRINT PAD("SKU",14),PAD("ON HAND",9,"R"),PAD("COST",10,"R"),PAD("VALUE",14,"R")
+    PRINT FILL(47,"-")
+    GRAND=0
+VLOOP:
+    SKU$=KEY(2,END=VDONE)
+    READ (2)DESC$,PRICE,COST,ONHAND,REORDER
+    V=FNVALUE(ONHAND,COST)
+    GRAND=GRAND+V
+    PRINT PAD(SKU$,14),PAD(STR(ONHAND),9,"R"),PAD(STR(COST:"#,##0.00"),10,"R"),PAD(STR(V:"#,##0.00"),14,"R")
+    GOTO VLOOP
+VDONE:
+    PRINT FILL(47,"-")
+    PRINT PAD("Total stock value",33),PAD(STR(GRAND:"#,##0.00"),14,"R")
+    RETURN
+
+LOWSTOCK:
+    CALL "lib.bbx::REWIND",2,"items.dat"
+    N=0
+LLOOP:
+    SKU$=KEY(2,END=LDONE)
+    READ (2)DESC$,PRICE,COST,ONHAND,REORDER
+    IF ONHAND<=REORDER THEN PRINT PAD(SKU$,14),PAD(DESC$,24),"on hand ",ONHAND," reorder at ",REORDER; N=N+1
+    GOTO LLOOP
+LDONE:
+    PRINT N," item(s) at or below the reorder level"
+    RETURN
+
+BALANCES:
+    CALL "lib.bbx::REWIND",1,"customers.dat"
+    OWED=0
+BLOOP:
+    ID$=KEY(1,END=BDONE)
+    READ (1)NAME$,ADDR$,TERMS,CREDIT,BAL
+    IF BAL<>0 THEN PRINT PAD(ID$,10),PAD(NAME$,24),PAD(STR(BAL:"#,##0.00"),14,"R"); OWED=OWED+BAL
+    GOTO BLOOP
+BDONE:
+    PRINT "Total owed ",CVS(STR(OWED:"#,##0.00"),1)
+    RETURN
+
+SALES:
+    CALL "lib.bbx::REWIND",3,"orders.dat"
+    N=0
+    OPENCNT=0
+    SALES=0
+SLOOP:
+    ORD$=KEY(3,END=SDONE)
+    READ (3)CID$,JD,STATUS$,TOTAL,TAX
+    N=N+1
+    SALES=SALES+TOTAL
+    IF STATUS$="OPEN" THEN OPENCNT=OPENCNT+1
+    GOTO SLOOP
+SDONE:
+    PRINT N," order(s), ",OPENCNT," not yet invoiced"
+    PRINT "Net sales ",CVS(STR(SALES:"#,##0.00"),1)
+    IF N>0 THEN PRINT "Average order ",CVS(STR(ROUND(SALES/N,2):"#,##0.00"),1)
+    RETURN

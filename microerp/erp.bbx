@@ -1,0 +1,39 @@
+REM Micro ERP: customers, items, orders, reports (PRO/5 style, runs on this interpreter)
+REM Run:  python3 bbx_interpreter.py microerp/erp.bbx
+PRECISION 2
+SETERR TRAP
+CALL "setup.bbx"
+CALL "lib.bbx::OPENALL"
+MENU:
+    PRINT ""
+    PRINT "MICRO ERP   ",DATE(0:"%Mz/%Dz/%Yz")
+    PRINT "  1) Customers"
+    PRINT "  2) Items and stock"
+    PRINT "  3) Orders"
+    PRINT "  4) Reports"
+    PRINT "  5) Load sample data"
+    PRINT "  6) Quit"
+    INPUT "Choice: ",C$
+    SWITCH C$
+    CASE "1"; CALL "customers.bbx"; BREAK
+    CASE "2"; CALL "items.bbx"; BREAK
+    CASE "3"; CALL "orders.bbx"; BREAK
+    CASE "4"; CALL "reports.bbx"; BREAK
+    CASE "5"; CALL "seed.bbx"; BREAK
+    CASE "6"; GOTO QUIT
+    CASE DEFAULT; PRINT "Please enter 1-6"
+    SWEND
+    GOTO MENU
+
+TRAP:
+    REM Any error a module does not handle lands here and the menu carries on.
+    REM End of input (error 2) ends the session instead of looping.
+    IF ERR=2 THEN GOTO QUIT
+    PRINT "Error ",ERR,": ",ERRMES(ERR)
+    SETERR TRAP
+    GOTO MENU
+
+QUIT:
+    CALL "lib.bbx::CLOSEALL"
+    PRINT "Bye"
+    END

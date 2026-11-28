@@ -127,6 +127,7 @@ class CallMixin:
         try:
             self._install(tree)
             self.call_args, self.call_caller = args, snap
+            self._set_precision(snap["prec"])  # CALL page: precision is saved and restored, not reset
             start = self._entry_point(label)
             self.running = True
             self.frames = [Frame()]

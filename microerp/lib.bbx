@@ -1,0 +1,40 @@
+REM Shared routines, called as CALL "lib.bbx::ENTRY",args
+REM   OPENALL / CLOSEALL            channels 1 customers, 2 items, 3 orders, 4 lines, 5 control
+REM   MONEY n,r$                    r$ = n as money
+REM   NEXTNO n                      next order number from the control file
+REM   PADNUM n,w,r$                 r$ = n zero-filled to w digits
+REM   REWIND ch,f$                  reopen a keyed file so a listing starts at the first key
+EXIT 0
+
+OPENALL:
+    OPEN (1)"customers.dat"
+    OPEN (2)"items.dat"
+    OPEN (3)"orders.dat"
+    OPEN (4)"lines.dat"
+    OPEN (5)"control.dat"
+    EXIT
+
+CLOSEALL:
+    FOR I=1 TO 5
+        CLOSE (I,ERR=NEXTCH)
+NEXTCH: NEXT I
+    EXIT
+
+MONEY: ENTER N,R$
+    R$=STR(N:"###,##0.00-")
+    EXIT
+
+NEXTNO: ENTER N
+    READ (5,KEY="ORDNO")N
+    N=N+1
+    WRITE (5,KEY="ORDNO")N
+    EXIT
+
+PADNUM: ENTER N,W,R$
+    R$=PAD(STR(N),W,"R","0")
+    EXIT
+
+REWIND: ENTER CH,F$
+    CLOSE (CH)
+    OPEN (CH)F$
+    EXIT

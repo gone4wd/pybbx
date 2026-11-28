@@ -1,0 +1,31 @@
+REM Load sample customers and items from DATA statements (existing ids are left alone)
+REM customers: id, name, address, terms, credit limit
+DATA "ACME","Acme Tools","12 Main St, Albuquerque",30,5000
+DATA "BETA","Beta Builders","9 Desert Rd, Santa Fe",15,2000
+DATA "END","","",0,0
+REM items: sku, description, price, cost, on hand, reorder level
+DATA "HAMMER","Claw hammer",18.50,9.25,40,10
+DATA "NAILS-1LB","Box nails 1 lb",4.20,2.10,200,50
+DATA "SAW","Hand saw",24.00,12.00,5,8
+DATA "END","",0,0,0,0
+LOOPC:
+    DREAD ID$,NAME$,ADDR$,TERMS,CREDIT
+    IF ID$="END" THEN GOTO ITEMS
+    READ (1,KEY=ID$,DOM=NEWC)X$
+    GOTO LOOPC
+NEWC:
+    WRITE (1,KEY=ID$)NAME$,ADDR$,TERMS,CREDIT,0
+    PRINT "customer ",ID$
+    GOTO LOOPC
+ITEMS:
+LOOPI:
+    DREAD SKU$,DESC$,PRICE,COST,ONHAND,REORDER
+    IF SKU$="END" THEN GOTO FIN
+    READ (2,KEY=SKU$,DOM=NEWI)X$
+    GOTO LOOPI
+NEWI:
+    WRITE (2,KEY=SKU$)DESC$,PRICE,COST,ONHAND,REORDER
+    PRINT "item ",SKU$
+    GOTO LOOPI
+FIN:
+    EXIT

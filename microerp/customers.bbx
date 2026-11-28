@@ -1,0 +1,71 @@
+REM Customers: add, view, delete, list. Channel 1, key = customer id (up to 8 characters)
+MENU:
+    PRINT ""
+    PRINT "CUSTOMERS"
+    PRINT "  1) Add   2) View   3) Delete   4) List   5) Back"
+    INPUT "Choice: ",C$
+    SWITCH C$
+    CASE "1"; GOSUB ADDC; BREAK
+    CASE "2"; GOSUB VIEWC; BREAK
+    CASE "3"; GOSUB DELC; BREAK
+    CASE "4"; GOSUB LISTC; BREAK
+    CASE "5"; EXIT
+    CASE DEFAULT; PRINT "Please enter 1-5"
+    SWEND
+    GOTO MENU
+
+ADDC:
+    INPUT "Customer id: ",ID$
+    ID$=UCS(CVS(ID$,3))
+    IF ID$="" THEN RETURN
+    IF LEN(ID$)>8 THEN PRINT "Id is at most 8 characters"; RETURN
+    READ (1,KEY=ID$,DOM=NEWC)X$
+    PRINT "Customer ",ID$," already exists"
+    RETURN
+NEWC:
+    INPUT "Name: ",NAME$
+    INPUT "Address: ",ADDR$
+    INPUT "Terms (days): ",TERMS
+    INPUT "Credit limit: ",CREDIT
+    WRITE (1,KEY=ID$)NAME$,ADDR$,TERMS,CREDIT,0
+    PRINT "Added ",ID$
+    RETURN
+
+VIEWC:
+    INPUT "Customer id: ",ID$
+    ID$=UCS(CVS(ID$,3))
+    READ (1,KEY=ID$,DOM=NOTC)NAME$,ADDR$,TERMS,CREDIT,BAL
+    CALL "lib.bbx::MONEY",CREDIT,C$
+    CALL "lib.bbx::MONEY",BAL,B$
+    PRINT ID$,": ",NAME$
+    PRINT "  ",ADDR$
+    PRINT "  terms ",TERMS," days, credit limit ",C$,", balance ",B$
+    RETURN
+NOTC:
+    PRINT "Customer ",ID$," not found"
+    RETURN
+
+DELC:
+    INPUT "Customer id: ",ID$
+    ID$=UCS(CVS(ID$,3))
+    READ (1,KEY=ID$,DOM=NOTC)NAME$,ADDR$,TERMS,CREDIT,BAL
+    IF BAL<>0 THEN PRINT "Cannot delete: balance is not zero"; RETURN
+    REMOVE (1,KEY=ID$)
+    PRINT "Deleted ",ID$
+    RETURN
+
+LISTC:
+    CALL "lib.bbx::REWIND",1,"customers.dat"
+    PRINT PAD("ID",10),PAD("NAME",24),PAD("BALANCE",14,"R")
+    PRINT FILL(48,"-")
+    N=0
+LOOP:
+    ID$=KEY(1,END=DONE)
+    READ (1)NAME$,ADDR$,TERMS,CREDIT,BAL
+    CALL "lib.bbx::MONEY",BAL,B$
+    PRINT PAD(ID$,10),PAD(NAME$,24),PAD(B$,14,"R")
+    N=N+1
+    GOTO LOOP
+DONE:
+    PRINT N," customer(s)"
+    RETURN
