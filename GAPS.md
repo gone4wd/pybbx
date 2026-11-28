@@ -1,0 +1,101 @@
+# Gaps between this interpreter and the BASIS documentation
+
+Compared on 2026-11-28 against the BASIS help pages (documentation.basis.cloud). This file lists what is **missing**, what **differs**, and what was **not checked**. EXTENSIONS.md is the other direction: things this interpreter has that BBx does not.
+
+How to read it: "Doc" is what the page says. "Code" is what bbxpy does today. Severity is my judgment: **H** changes the results of ordinary programs, **M** breaks less common programs, **L** rarely matters.
+
+Pages used: [Verbs list](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/Alphabetical_Verbs.htm), [Functions list](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/Alphabetical_Functions.htm), [IF](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/if_verb.htm), [IF (BBj)](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/bbj-commands/if_then_else_statements_bbj.htm), [FOR/NEXT](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/for_next_verbs.htm), [WRITE](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/write_verb.htm), [PRINT](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/print_verb.htm), [READ](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/read_verb.htm), [DIM](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/dim_verb.htm), [TIM](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/variables/tim_variable.htm), [Strings](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/Language_Concepts/strings.htm), [Substrings](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/Language_Concepts/substrings.htm), [Numeric constants, variables and arrays](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/Language_Concepts/numeric_constants_variables_and_arrays.htm), [Numeric precision and range](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/Language_Concepts/numeric_precision_and_range.htm), [Error trapping rules](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/Language_Concepts/error_trapping_rules.htm). Pages from steps 1 to 3 (STR, PAD, NUM, RND, SERIAL, MKEYED, Numeric Output, operators) are already covered in README.md and EXTENSIONS.md.
+
+The doc was read through a page summarizer, so a detail the summary left out may exist on the page. Items marked "page silent" mean the summary said so; they are worth a second look at the page itself.
+
+## 1. Behavior that differs from the docs
+
+| # | Area | Doc | Code | Sev |
+|---|---|---|---|---|
+| 1 | `FOR`/`NEXT` | The test happens at `NEXT`, so the body always runs at least once | The test happens at `FOR`, so `FOR I=5 TO 1` runs zero times (a test asserts this) | H |
+| 2 | `PRINT` vs `WRITE` | `WRITE` ends every field with a linefeed. `PRINT` ends the list with one linefeed unless the list ends in a comma, and puts a space before an unformatted number. (The PRINT page also says the two are identical, which the WRITE page contradicts.) | Both behave as PRINT without the leading space; the WRITE one-linefeed-per-field rule is not implemented | H |
+| 3 | `AND` / `OR` | Called "logical operators" in the operator docs; bitwise work is done by the functions `AND()`, `IOR()`, `XOR()`, `NOT()` | Operators are bitwise on integers (EXTENSIONS C3) | M |
+| 4 | Error trapping order | END=, DOM=, then a function-level `ERR=`, then a statement-level `ERR=`, then `SETERR` | END=, DOM=, statement `ERR=`, `SETERR`. Built-in functions do not accept `ERR=` | M |
+| 5 | `SETERR` / `RETRY` | Taking an error branch saves the current `SETERR` and resets it to zero; `RETRY` restores it; errors and retries do not nest | `SETERR` is kept as is, nothing is saved or reset | M |
+| 6 | Untrapped errors | Console mode prints the error number and the offending line | Prints `!ERROR=n at line L (text)` and exits (the number format follows the NUM page) | L |
+| 7 | Substring range errors | A reference outside the string is error 47; `A$(0,0)` is allowed and gives a null string; `start` may be N+1 only when `length` is 0 | `A$(0,0)` is error 41 (doc allows it); `A$(N+1,0)` works; `A$(N+1,1)` silently gives a null string instead of error 47 (tested) | M |
+| 8 | Array subscript errors | An out-of-range or wrong-count subscript is an error (number not on the page) | My error 41 | L |
+| 9 | Variable names | A letter followed by up to 31 letters, digits or underscores; may not start with `FN` | Any length; the `FN` prefix rule is not enforced | L |
+| 10 | Unassigned variables | Numbers are 0 and strings are null, and SETOPTS can change this | Same defaults; SETOPTS not implemented | L |
+| 11 | `TIM` | Fractional hours (`14.50`) | Fractional hours, rounded to `PRECISION`. Matches | ok |
+| 12 | `DIM A$(n)` | The page says `DIM A$(5,"*")` equals `LET A$="*****"`, and `DIM` does not make a simple string fixed-length | `DIM A$(n)` makes a fixed-length string (my design); the fill argument is not accepted | M |
+| 13 | `IF` | One-line form with `ELSE` and a closing `FI`/`ENDIF`; "ELSE pairs with the most recent THEN that has no ELSE"; the multi-line block form is a BBj feature | Block `IF` works (BBj behavior); `FI` is not recognized; nested one-line pairing is untested | M |
+| 14 | `PRECISION` default | The page states no default and guarantees 16 digits | Default 2 (my choice, unverified) | M |
+
+## 2. Syntax the grammar does not accept
+
+| # | Feature | Doc | Sev |
+|---|---|---|---|
+| 1 | `FI` as a synonym for `ENDIF` | IF page | M |
+| 2 | `?` as an alias for `PRINT` | PRINT page | L |
+| 3 | `""` inside a string for a literal quote | Strings page: `"The "" is a funny character"` | M |
+| 4 | Hex string constants `$50524F2F35$` and `$$` | Strings page | M |
+| 5 | Mnemonics with parameters, such as `'BOX'(10,12,4,4)` or `'FONT'("pica")`, and names of 2 to 16 characters with digits and underscores | Strings page; my lexer takes only letters | M |
+| 6 | `@(x,y)` and `@(x)` cursor positioning in output and input lists | WRITE and INPUT pages | M |
+| 7 | Numeric constants with exponents (`3.14E-2`) and a leading `+`/`-` or `.` | Numeric constants page; my lexer lacks the exponent | M |
+| 8 | Array bounds `DIM B[-5:20,100]`, at most three dimensions, string arrays `DIM A$[10:20](10,"*")` | DIM page; mine takes only upper bounds and does not limit dimensions | M |
+| 9 | `DIM` fill argument: `DIM A$(9,"A")` | DIM page | L |
+| 10 | Output items with masks: `PRINT X:"$##,###.00"` and `string:mask` | WRITE page | H |
+| 11 | `array[ALL]` and `*` (null field) as output or input items | WRITE and READ pages | M |
+| 12 | `IOLIST` and `IOL=` | READ and WRITE pages | M |
+| 13 | Channel options other than ERR/END/DOM/KEY/MODE: `KNUM=`, `IND=`, `DIR=`, `TIM=`, `SIZ=`, `LEN=`, `TBL=` | READ and WRITE pages | M |
+| 14 | `INPUT` with `@()` and mnemonics in the prompt, `INPUT (ch)@(5,20),'CE',"NAME:"` and verify options after a variable (`N$:("FRED"=2100)`) | READ page examples | M |
+| 15 | Integer variables (`%` suffix semantics: 32-bit, no overflow check) | Numeric precision page. My lexer allows the `%` suffix, but values are decimals | L |
+| 16 | Parentheses instead of brackets for arrays (`A(1)`), which PRO/5 converts | Numeric constants page | L |
+
+## 3. Verbs on the documentation list that are not implemented
+
+Implemented: `LET`, `PRINT`, `WRITE`, `INPUT`, `IF`, `FOR`/`NEXT`, `WHILE`/`WEND`, `REPEAT`/`UNTIL`, `SWITCH`/`CASE`/`SWEND`, `BREAK`, `GOTO`, `GOSUB`, `RETURN`, `ON`, `DIM`, `READ`, `DATA`/`RESTORE` (checked only by my own tests), `OPEN`, `CLOSE`, `REMOVE`, `SETERR`, `RETRY`, `PRECISION`, `DEF`/`FNEND`, `END`, `STOP`, `SERIAL`, `MKEYED`.
+
+Missing, grouped by what they would take:
+
+| Group | Verbs |
+|---|---|
+| Control flow | `EXIT`, `EXITTO`, `CONTINUE`, `RELEASE`, `RESET`, `WAIT` |
+| Calling programs | `CALL`, `ENTER`, `XCALL`, `RUN`, `LOAD`, `MERGE`, `PROGRAM`, `EXECUTE`, `START` |
+| Data | `CLEAR`, `REDIM`, `STRING`, `FIELD`, `IOLIST`, `FLOATINGPOINT`, `SETOPTS` |
+| Files | `EXTRACT`, `FIND`, `INPUTE`, `INPUTN`, `LOCK`, `UNLOCK`, `FILE`, `FILEOPT`, `CHANOPT`, `INITFILE`, `DREAD`, `INDEXED`, `DIRECT`, `SORT`, `XKEYED`, `VKEYED`, `JKEYED`, `JOPEN`, `JERASE`, `XFILE`, `CISAM`, `ERASE`, `RENAME`, `CHDIR`, `MKDIR`, `RMDIR`, `PREFIX`, `SETDRIVE`, `TABLE`, `SELECT` |
+| Errors and tracing | `ESCAPE`, `ESCON`/`ESCOFF`, `SETESC`, `SETTRACE`, `ENDTRACE`, `DUMP` |
+| Time and system | `SETDAY`, `SETTIME`, `SETTERM`, `RESERVE`, `DISABLE`, `ENABLE`, `BACKGROUND`, `BEGIN` |
+| SQL | `SQLOPEN`, `SQLCLOSE`, `SQLEXEC`, `SQLPREP`, `SQLSET`, `SQLCOMMIT`, `SQLROLLBACK` |
+| Transactions | `TCLOSE`, `TCOMMIT`, `TROLLBACK` |
+| Clipboard and resources | `CLIPCLEAR`, `CLIPFROMFILE`, `CLIPFROMSTR`, `CLIPLOCK`, `CLIPTOFILE`, `CLIPUNLOCK`, `RESCLOSE`, `ADDR`, `LCHECKIN`, `UPDATELIC` |
+| Program editing (not meaningful for a script runner) | `AUTO`, `EDIT`, `LIST`, `RENUM`, `SAVE`, `SAVEP`, `SCAN`, `CLEARP`, `DROP`, `DELETE` |
+| BBj object features | `CLASS`, `CLASSEND`, `METHOD`, `METHODEND`, `INTERFACE`, `INTERFACEEND`, `DECLARE`, `USE`, `THROW`, `CALLBACK`, `REMOVE_CALLBACK`, `PROCESS_EVENTS`, `DENUM`, `FULLTEXT` |
+
+`REM` is handled by the lexer; its details were not compared.
+
+## 4. Functions on the documentation list that are not implemented
+
+Implemented: `ABS`, `ASC`, `ATH`, `ATN`, `BIN`, `CHR`, `COS`, `DEC`, `ERRMES`, `FPT`, `HTA`, `INT`, `LEN`, `LOG`, `MAX`, `MIN`, `MOD`, `NUM`, `PAD`, `POS`, `RND`, `ROUND`, `SGN`, `SIN`, `SQR`, `STR`, plus `ERR`, `TIM`, `DAY` as variables.
+
+Not on the fetched function list, so unchecked and possibly mine only: `UCS`, `LCS`, `SUB`, `IPT`, `TAN`, `EXP`, `TAB`. (The list page may be incomplete.) `TRIM` and `VAL` are known extensions.
+
+Missing:
+
+| Group | Functions |
+|---|---|
+| Logic on strings | `AND()`, `IOR()`, `XOR()`, `NOT()`, `!()` |
+| Keys and files | `KEY()`, `KEYF()`, `KEYL()`, `KEYN()`, `KEYP()`, `KEYR()`, `KGEN()`, `XKGEN()`, `FID()`, `FIN()`, `XFID()`, `XFIN()`, `IND()`, `FILEOPT()`, `FILEOPEN()`, `FILESAVE()`, `DSK()`, `DIR()`, `TBL()`, `TMPL()`, `LINFO()` |
+| Strings | `FILL()`, `PCK()`, `UPK()`, `SWAP()`, `SSORT()`, `XSSORT()`, `LST()`, `MASK()`, `NULL()`, `CPL()`, `CVS()`, `CVT()`, `LEVENSHTEIN()`, `ADJN()`, `FIELD()`, `NFIELD()`, `HSH()`, `HSA()`, `CRC()`, `CRC16()`, `LRC()`, `ENCRYPT()`, `DECRYPT()` |
+| Time | `TIME()`, `DATE()`, `JUL()`, `GAP()` |
+| System | `ENV()`, `ARGV()`, `PGM()`, `INFO()`, `STBL()`, `SERVERENV()`, `CLIENTENV()`, `TCB()`, `TSK()`, `SSZ()`, `BSZ()`, `EPT()` |
+| Other | `IFF()`, `FNx()` (my `FN` names differ), `NEVAL()`, `SEVAL()`, `CAST()`, `FBIN()`, `FDEC()`, `CTRL()`, `PUB()`, `SCALL()`, `SENDMSG()`, `NOTICE()`, `MSGBOX()`, `PROMPT()`, `SQLERR()`, `SQLFETCH()`, `SQLLIST()`, `SQLTABLES()`, `SQLTMPL()`, window, menu and resource functions (`WININFO()`, `MENUINFO()`, `RES*()`, `CLIP*()`) |
+
+## 5. Not compared yet
+
+These areas exist in the interpreter but I did not read their pages: `SWITCH`/`CASE`, `WHILE`, `REPEAT`, `ON GOTO/GOSUB`, `GOSUB`/`RETURN` stack rules (docs say `FOR` and `GOSUB` share one stack), `DEF FN` and `FNEND`, `DATA`/`READ` of constants, `RESTORE`, `INPUT` terminator rules, field terminators (null, CR, LF, 1C to 1F), `DAY`, `ERR`, mnemonic names and escape output, `SETOPTS` effects, integer variables, numeric overflow and underflow, rounding, string comparison and `STR`/`NUM` option effects, `ESCAPE` handling, and the full error-number list (no official list was reachable).
+
+## 6. Suggested order
+
+1. Fix what changes everyday results: `FOR`/`NEXT` at-least-once, `PRINT`/`WRITE` differences, `PRINT` item masks (`num:mask`), `FI`, the `""` quote escape.
+2. Make the grammar accept documented spellings: `?`, hex strings, exponents, bounds in `DIM`, `@()` positioning, parameterized mnemonics.
+3. Error handling: function-level `ERR=`, `SETERR` save/reset/restore with `RETRY`, error 47 for substrings.
+4. Replace the bitwise `AND`/`OR` operators with logical ones and add `AND()`, `IOR()`, `XOR()`, `NOT()`.
+5. Then the file features (see the keyed-file plan): `KNUM=`, `IND=`, `DIR=`, `EXTRACT`, `FIND`, `KEY()` functions.
+6. Read the pages listed in section 5.
