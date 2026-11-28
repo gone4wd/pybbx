@@ -36,6 +36,20 @@ Delete stray `examples/*.dat` files before re-running examples (MKEYED fails if 
 - Inline `IF ... THEN a;b` runs through `_run_list` with the `_rest` stack so a GOSUB inside it resumes the rest of the line. `_install` keeps that list object; don't replace it mid-statement.
 - Keyed files are a SQLite stand-in, not the BBx format. Channel 0 is the console.
 
+## BASIS BBx background and version
+**Version: not pinned.** Nobody has told this project which BBx release to match, and the BASIS pages used so far do not state a version. Treat "documented behaviour" as "what the BASIS help pages say", and ask Phil before relying on a specific release. Do not invent version numbers.
+
+What the project is built from:
+- The help site is documentation.basis.cloud (BASISHelp). It documents two runtimes side by side. Pages under `commands/` are the traditional **PRO/5** verbs (e.g. `commands/call_verb.htm`); BBj-specific variants sit under `commands/bbj-commands/` (e.g. `run_verb_bbj.htm`). Every page fetched so far was a `commands/` (PRO/5) page, apart from a failed look at the BBj RELEASE page. So the working target is PRO/5-style behaviour, with BBj-only features (classes, `BBjAPI()`, GUI, Java interop) out of scope.
+- Pages read so far include: SWITCH, WHILE, REPEAT, ON, GOSUB, RESTORE, EXITTO, DEF/FNEND/FNERR, READ/INPUT/IOLIST, KEY functions, bitwise AND/IOR/XOR/NOT, Integer Variables and Arrays, Numeric Precision, Error Trapping Rules, CALL, ENTER, EXIT, RUN, RESET, WAIT. `GAPS.md` has the page-by-page verification table.
+- Several PRO/5 pages were blocked by the fetch allowlist until found through WebSearch (RUN, RESET, WAIT worked that way); the RELEASE base page never loaded.
+
+General background I know (from training, not verified against pages in this repo; confirm before relying on it):
+- BBx is the Business BASIC dialect family from BASIS International. PRO/5 is the character-mode runtime; Visual PRO/5 added Windows GUI; BBj is the Java-based successor with objects and a GUI toolkit. Business BASIC descends from the MAI Basic Four dialect.
+- Core traits: optional line numbers and labels, `;` as statement separator, `$` string and `%` integer suffixes, numbers with decimal-place `PRECISION`, numbered I/O channels (`OPEN (1)"file"`), option lists like `(1,KEY=k,ERR=label)`, `ERR`/`END`/`DOM` branches, `SETERR` and `RETRY`, mnemonics in single quotes (`'CS'`), `@(col,row)` cursor positioning, string templates (`DIM A$:IOLIST ...` style records), item lists/`IOLIST`, `MASK`/`STR()` formatting, `DEF FN` functions, `ENTER`/`CALL` for calling programs.
+- File types: serial, keyed (`MKEYED`), direct, sort, string and program files, with multiple/segmented keys on keyed files. Here keyed files are a SQLite stand-in, not the real format.
+- Error handling uses numbered errors (e.g. 0 to 255 for `EXIT n`, 127 as escape, 21 for a missing `CALL` label per the CALL page). Many numbers are not given on the pages, so this repo uses its own choices; they are listed in `EXTENSIONS.md`.
+
 ## Working method that has worked
 1. Read the relevant BASIS page(s) first. WebFetch only works on URLs that appeared in a WebSearch result, so search for the page, then fetch the link. Some pages (RELEASE base page) were unreachable; record such gaps instead of guessing silently.
 2. Change grammar, regenerate, implement, write tests, run the whole suite.
