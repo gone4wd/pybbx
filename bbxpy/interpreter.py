@@ -56,6 +56,7 @@ class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, Bui
         }
 
     def _reset_state(self):
+        self._rest: List[Any] = []  # statements left on the current inline-IF line
         self.stmts: List[Stmt] = []
         self.labels: Dict[str, int] = {}
         self.lines: Dict[int, int] = {}

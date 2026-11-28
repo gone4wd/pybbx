@@ -12,10 +12,22 @@ class ControlMixin:
     """Control flow: IF, FOR, WHILE, REPEAT, SWITCH, GOTO/GOSUB, DEF FN, END."""
 
     def _run_list(self, slist):
-        for sctx in slist.statement():
-            self.visit(sctx)
-            if self.jumped or not self.running or self.frames[-1].returned:
-                break
+        stmts = slist.statement()
+        self._rest.append(None)
+        try:
+            for i, sctx in enumerate(stmts):
+                self._rest[-1] = stmts[i + 1:]
+                self.visit(sctx)
+                if self.jumped or not self.running or self.frames[-1].returned:
+                    break
+        finally:
+            self._rest.pop()
+
+    def _gosub_entry(self):
+        """Return point for GOSUB: the next line, plus the statements still to run on the
+        current line when the GOSUB sits inside an inline IF."""
+        rest = [c for part in reversed(self._rest) if part for c in part]
+        return (self.next_pc, rest)
 
     def visitIfInlineStmt(self, ctx):
         lists = ctx.statementList()
@@ -108,7 +120,7 @@ class ControlMixin:
 
     def visitGosubStmt(self, ctx):
         dest = self._resolve(ctx.target())
-        self.frames[-1].gosub.append(self.next_pc)
+        self.frames[-1].gosub.append(self._gosub_entry())
         self._jump(dest)
 
     def visitReturnStmt(self, ctx):
@@ -119,7 +131,16 @@ class ControlMixin:
             frame.retval = self.visit(ctx.expr())
             frame.returned = True
         elif frame.gosub:
-            self._jump(frame.gosub.pop())
+            idx, rest = frame.gosub.pop()
+            self._jump(idx)
+            if rest:  # finish the inline IF line that made the GOSUB
+                self.jumped = False
+                for sctx in rest:
+                    self.visit(sctx)
+                    if self.jumped or not self.running:
+                        break
+                if not self.jumped:
+                    self._jump(idx)
         elif frame.is_func:
             frame.returned = True
         else:
@@ -131,7 +152,7 @@ class ControlMixin:
         if 1 <= n <= len(targets):
             dest = self._resolve(targets[n - 1])
             if ctx.GOSUB() is not None:
-                self.frames[-1].gosub.append(self.next_pc)
+                self.frames[-1].gosub.append(self._gosub_entry())
             self._jump(dest)
 
     def visitDefInlineStmt(self, ctx): pass

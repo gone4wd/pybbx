@@ -16,22 +16,10 @@ MENU:
     PRINT "  4) List all items"
     PRINT "  5) Quit"
     INPUT "Choice: ",C$
-    IF C$="1" THEN
-        GOSUB ADDITEM
-        GOTO MENU
-    ENDIF
-    IF C$="2" THEN
-        GOSUB LOOKUP
-        GOTO MENU
-    ENDIF
-    IF C$="3" THEN
-        GOSUB DELITEM
-        GOTO MENU
-    ENDIF
-    IF C$="4" THEN
-        GOSUB LISTALL
-        GOTO MENU
-    ENDIF
+    IF C$="1" THEN GOSUB ADDITEM; GOTO MENU
+    IF C$="2" THEN GOSUB LOOKUP; GOTO MENU
+    IF C$="3" THEN GOSUB DELITEM; GOTO MENU
+    IF C$="4" THEN GOSUB LISTALL; GOTO MENU
     IF C$="5" THEN GOTO QUIT
     PRINT "Please enter 1-5"
     GOTO MENU

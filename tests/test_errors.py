@@ -24,5 +24,15 @@ class ErrorHandling(unittest.TestCase):
         self.assertIn("trap", run(src))
 
 
+class InlineIfGosub(unittest.TestCase):
+    def test_gosub_inside_inline_if_resumes_the_line(self):
+        out = run('X=1\nIF X=1 THEN GOSUB SUB; PRINT "after"; GOTO DONE\nPRINT "skipped"\nDONE:\nEND\nSUB:\nPRINT "in sub"\nRETURN\n')
+        self.assertEqual(out.split(), ["in", "sub", "after"])
+
+    def test_else_branch_gosub(self):
+        out = run('X=2\nIF X=1 THEN PRINT "no" ELSE GOSUB SUB; PRINT "after"\nEND\nSUB:\nPRINT "in sub"\nRETURN\n')
+        self.assertEqual(out.split(), ["in", "sub", "after"])
+
+
 if __name__ == "__main__":
     unittest.main()
