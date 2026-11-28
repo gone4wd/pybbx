@@ -118,7 +118,7 @@ primary
     | HEXSTRING                                               # hexLit
     | IDENT LPAREN expr COLON expr RPAREN                     # maskCall
     | FNNAME (LPAREN exprList? RPAREN)?                       # userFnCall
-    | IDENT LPAREN exprList? (COMMA fnEnd)? RPAREN            # callOrSubstr
+    | (IDENT | AND) LPAREN exprList? (COMMA fnEnd)? RPAREN    # callOrSubstr   // AND( is the bitwise function
     | IDENT LBRACK exprList RBRACK                            # arrayElem
     | FIELDREF                                                # fieldRef
     | IDENT                                                   # variable

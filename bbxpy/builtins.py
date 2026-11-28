@@ -43,6 +43,22 @@ class BuiltinsMixin:
 
     def fn_ucs(self, a): return self._str(a[0]).upper()
 
+    # Bitwise functions on strings (AND/IOR/XOR/NOT pages): bit by bit over equal-length strings.
+    def _bitwise(self, a, op):
+        x, y = self._str(a[0]), self._str(a[1])
+        if len(x) != len(y):
+            raise BBxError(45, "bitwise function arguments must be the same length")
+        return "".join(chr(op(ord(p), ord(q)) & 0xFF) for p, q in zip(x, y))
+
+    def fn_and(self, a): return self._bitwise(a, lambda p, q: p & q)
+
+    def fn_ior(self, a): return self._bitwise(a, lambda p, q: p | q)
+
+    def fn_xor(self, a): return self._bitwise(a, lambda p, q: p ^ q)
+
+    def fn_not(self, a):
+        return "".join(chr(~ord(c) & 0xFF) for c in self._str(a[0]))
+
     # Key functions (KEY/KEYF/KEYL/KEYN/KEYP page). The file pointer sits on the next record to
     # be read: after READ of key k, KEYP() is k and KEY() is the key after k.
     def _keyed(self, a):

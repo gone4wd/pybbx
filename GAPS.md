@@ -14,7 +14,7 @@ The doc was read through a page summarizer, so a detail the summary left out may
 |---|---|---|---|---|
 | 1 | `FOR`/`NEXT` | The test happens at `NEXT`, so the body always runs at least once | **Fixed.** The test is at `NEXT` | done |
 | 2 | `PRINT` vs `WRITE` | `WRITE` ends every field with a linefeed. `PRINT` ends the list with one linefeed unless the list ends in a comma, and puts a space before an unformatted number. (The PRINT page also says the two are identical, which the WRITE page contradicts.) | **Partly fixed.** `WRITE` now ends every field with a linefeed. The leading space before a `PRINT`ed number is not added because the PRINT page's own example shows none (EXTENSIONS C22), and an empty `PRINT` still prints a linefeed (C23) | partly |
-| 3 | `AND` / `OR` | Called "logical operators" in the operator docs; bitwise work is done by the functions `AND()`, `IOR()`, `XOR()`, `NOT()` | Operators are bitwise on integers (EXTENSIONS C3) | M |
+| 3 | `AND` / `OR` | Logical operators: result 1 or 0, short-circuit, one precedence level; bitwise work is done by the functions `AND()`, `IOR()`, `XOR()`, `NOT()` | **Fixed.** Operators are logical; the four functions added | done |
 | 4 | Error trapping order | END=, DOM=, then a function-level `ERR=`, then a statement-level `ERR=`, then `SETERR` | **Fixed.** Same order; built-ins accept `ERR=` and `END=` (tests/test_errors.py) | done |
 | 5 | `SETERR` / `RETRY` | Taking an error branch saves the current `SETERR` and resets it to zero; `RETRY` restores it; errors and retries do not nest | **Fixed.** Saved, reset and restored | done |
 | 6 | Untrapped errors | Console mode prints the error number and the offending line | Prints `!ERROR=n at line L (text)` and exits (the number format follows the NUM page) | L |
@@ -81,7 +81,7 @@ Missing:
 
 | Group | Functions |
 |---|---|
-| Logic on strings | `AND()`, `IOR()`, `XOR()`, `NOT()`, `!()` |
+| Logic on strings | ~~`AND()`, `IOR()`, `XOR()`, `NOT()`~~ done; `!()` works as the `!` operator |
 | Keys and files | `KEYR()`, `KGEN()`, `XKGEN()`, `FID()`, `FIN()`, `XFID()`, `XFIN()`, `IND()`, `FILEOPT()`, `FILEOPEN()`, `FILESAVE()`, `DSK()`, `DIR()`, `TBL()`, `TMPL()`, `LINFO()` |
 | Strings | `FILL()`, `PCK()`, `UPK()`, `SWAP()`, `SSORT()`, `XSSORT()`, `LST()`, `MASK()`, `NULL()`, `CPL()`, `CVS()`, `CVT()`, `LEVENSHTEIN()`, `ADJN()`, `FIELD()`, `NFIELD()`, `HSH()`, `HSA()`, `CRC()`, `CRC16()`, `LRC()`, `ENCRYPT()`, `DECRYPT()` |
 | Time | `TIME()`, `DATE()`, `JUL()`, `GAP()` |

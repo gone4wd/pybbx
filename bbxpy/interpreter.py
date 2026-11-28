@@ -51,6 +51,8 @@ class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, Bui
             "RND": (self.fn_rnd, 1, 1), "ROUND": (self.fn_round, 2, 2),
             "MIN": (self.fn_min, 2, 99), "MAX": (self.fn_max, 2, 99),
             "MOD": (self.fn_mod, 2, 2), "TAB": (self.fn_tab, 1, 1),
+            "AND": (self.fn_and, 2, 2), "IOR": (self.fn_ior, 2, 2),
+            "XOR": (self.fn_xor, 2, 2), "NOT": (self.fn_not, 1, 1),
             "KEY": (self.fn_key, 1, 1), "KEYF": (self.fn_keyf, 1, 1),
             "KEYL": (self.fn_keyl, 1, 1), "KEYN": (self.fn_keyn, 1, 1),
             "KEYP": (self.fn_keyp, 1, 1),

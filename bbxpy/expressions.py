@@ -101,9 +101,14 @@ class ExpressionMixin:
         return ONE if res else ZERO
 
     def visitLogicExpr(self, ctx):
-        a = self._int(self.visit(ctx.expr(0)))
-        b = self._int(self.visit(ctx.expr(1)))
-        return Decimal(a & b) if ctx.op.type == P.AND else Decimal(a | b)
+        """AND / OR are logical (Numeric and Logical Operators page): the result is 1 or 0, any
+        nonzero operand is true, and the second operand is skipped when the first decides it."""
+        first = self._truth(self.visit(ctx.expr(0)))
+        if ctx.op.type == P.AND:
+            result = first and self._truth(self.visit(ctx.expr(1)))
+        else:
+            result = first or self._truth(self.visit(ctx.expr(1)))
+        return ONE if result else ZERO
 
     def visitMaskCall(self, ctx):
         if ctx.IDENT().getText().upper() != "STR":
@@ -115,7 +120,7 @@ class ExpressionMixin:
         return format_mask(value, mask)
 
     def visitCallOrSubstr(self, ctx):
-        name = ctx.IDENT().getText().upper()
+        name = ctx.getChild(0).getText().upper()
         args_ctx = list(ctx.exprList().expr()) if ctx.exprList() is not None else []
 
         # Function-level options: trailing ERR=label / END=label (and IND=, KNUM= for the key

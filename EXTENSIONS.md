@@ -43,7 +43,7 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 |---|---|---|
 | C1 | `PRINT` items separated by `,` that simply concatenate; trailing `,` suppresses the newline | The pages I found did not describe BBx PRINT separators |
 | C2 | Template field type `N(w.d)` (decimals) | Docs show `N(3)`; decimal syntax not confirmed |
-| C3 | `AND` / `OR` as bitwise operators on integers | Docs say only "logical operators" |
+| C3 | ~~`AND` / `OR` as bitwise operators on integers~~ resolved: now logical (result 1 or 0, short-circuit, one precedence level) per the Numeric and Logical Operators page | resolved |
 | C4 | `'CS'`, `'LF'`, `'CR'`, `'BEEP'` mnemonics and their output | Mnemonics exist in BBx; my escape-sequence mapping is a guess |
 | C5 | `PAD` default alignment and truncation | Pending B2 |
 | C6 | `TIM` and `DAY` values | `DAY` returns `mm/dd/yy`; `TIM` returns hours as a decimal; not checked |
@@ -88,3 +88,8 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 - `GOTO` out of `WHILE`/`REPEAT`/`FOR` is allowed. The docs say early exit must use `EXITTO`.
 - `SWITCH` and `CASE` also accept string values. The docs only describe 32-bit integers.
 - `CASE DEFAULT` matches when the scan reaches it, per the SWITCH page text I could read.
+
+## Bitwise functions
+- `AND()`, `IOR()`, `XOR()`, `NOT()` work on strings bit by bit, as the pages describe. Unequal lengths are my error 45 (the pages say "must be the same length" but give no number). They accept `ERR=` like other built-ins.
+- Strings are Python text here, so each character is treated as one byte (code 0 to 255).
+- `!()` is the same as the `!` operator (BBj documents `!` as the replacement; PRO/5 documents `!()`).
