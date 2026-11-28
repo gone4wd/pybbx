@@ -4,9 +4,8 @@ from decimal import Decimal, InvalidOperation
 from .errors import BBxError
 from .values import BBxArray, Template, fmt_num, unquote
 
-from bbxgen.BBxParser import BBxParser
+from .ir import P
 
-P = BBxParser  # short alias for parse-tree context classes
 
 
 class StatementMixin:

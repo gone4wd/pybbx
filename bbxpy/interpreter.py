@@ -6,7 +6,7 @@ import random
 import sys
 import time
 from typing import Any, Dict, List, Optional
-from bbxgen.BBxParserVisitor import BBxParserVisitor
+from .ir import Visitor
 from .values import BBxArray, Template
 from .program import Stmt, Frame, Func
 from .files import Channel
@@ -24,8 +24,8 @@ from .calls import CallMixin
 
 
 class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, BuiltinsMixin,
-                  OutputMixin, FileMixin, ControlMixin, StatementMixin, IoListMixin, CallMixin, BBxParserVisitor):
-    """Walks the ANTLR parse tree; the behaviour lives in the mixins."""
+                  OutputMixin, FileMixin, ControlMixin, StatementMixin, IoListMixin, CallMixin, Visitor):
+    """Walks the IR tree (ir.py); the behaviour lives in the mixins."""
 
     def __init__(self, stdin=None, stdout=None, base_dir: Optional[str] = None):
         self.inp = stdin if stdin is not None else sys.stdin

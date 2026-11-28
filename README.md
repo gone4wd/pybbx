@@ -11,6 +11,8 @@ walks the parse tree with a `BBxParserVisitor` subclass.
     pip install -r requirements.txt
     python bbx_interpreter.py examples/hello.bbx
     python bbx_interpreter.py --tree examples/hello.bbx   # print the ANTLR parse tree
+    python bbx_interpreter.py --compile prog.bbx out.bbc  # compile once
+    python bbx_interpreter.py out.bbc                     # run compiled (needs no antlr4)
     python -m unittest discover -s tests                  # 79 tests
 
 The generated parser (`bbxgen/`) is checked in, so Java is not needed to run it.
@@ -74,7 +76,9 @@ Still open (step 4): test-by-test page citations for the older tests, error numb
     bbx_interpreter.py                  command-line entry point (also `python -m bbxpy`)
     bbxpy/                              the interpreter, one concern per module:
       interpreter.py                      Interpreter class (state setup; combines the mixins)
-      loader.py                           parse, flatten to statements, link blocks
+      compiler.py                         source to IR tree (the only ANTLR user)
+      ir.py, ir_schema.py                 IR node classes (generated schema), dump/load of .bbc
+      loader.py                           flatten the IR to statements, link blocks
       runtime.py                          run loop, variables, type coercion, PRECISION
       expressions.py, templates.py        expression evaluation; string template fields
       builtins.py                         built-in functions (LEN, PAD, NUM, RND, ...)

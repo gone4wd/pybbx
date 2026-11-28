@@ -8,3 +8,4 @@ set -e
 npm install antlr-ng
 npx antlr-ng -Dlanguage=Python3 -v -l false -o bbxgen grammar/BBxLexer.g4 grammar/BBxParser.g4
 touch bbxgen/__init__.py
+python3 tools/gen_ir_schema.py   # IR node classes for the runtime (bbxpy/ir_schema.py)

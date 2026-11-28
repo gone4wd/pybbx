@@ -1,7 +1,6 @@
 """Error types and the BBx error message table."""
 
 from typing import List, Optional
-from antlr4.error.ErrorListener import ErrorListener
 
 
 ERROR_MESSAGES = {
@@ -60,11 +59,3 @@ class BBxRuntimeError(Exception):
         self.line = line
         where = f" at line {line}" if line else ""
         super().__init__(f"!ERROR={code}{where} ({message})")
-
-
-class _CollectingErrorListener(ErrorListener):
-    def __init__(self):
-        self.errors: List[str] = []
-
-    def syntaxError(self, recognizer, offendingSymbol, line, column, msg, e):
-        self.errors.append(f"line {line}:{column} {msg}")

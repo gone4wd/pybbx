@@ -184,3 +184,6 @@ Not found by the sample but worth knowing: a program that calls itself, deep `CA
 
 ## 9. Planned: record locking (added 2026-11-28, not started)
 LOCK/UNLOCK, EXTRACT and lock-taking READ options, lock-conflict errors, release on CLOSE/END. Overlaps #20. The SQLite stand-in is single-process, so locks only matter between channels and CALLed programs; the design choice is to be recorded in EXTENSIONS.md. Pages not yet read.
+
+## 10. Compiler/runtime split done (task #34, 2026-11-28)
+Source is compiled to an IR tree by `compiler.py`; the runtime reads only that IR and no longer imports antlr4 or bbxgen. Done by giving IR nodes the same class and accessor names as the ANTLR contexts (generated schema), so the visitor code was kept rather than rewritten to a new node API. Compiled `.bbc` files run and CALL/RUN accept them. Still open: a leaner IR (the nodes mirror the grammar, so they are not smaller or faster than the parse tree), and the Rust port decision (#24), for which the IR is now the boundary.

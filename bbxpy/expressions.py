@@ -7,9 +7,8 @@ from .values import ZERO, ONE, unquote
 from .program import Frame, Func
 from .masks import format_mask, format_string_mask
 
-from bbxgen.BBxParser import BBxParser
+from .ir import P
 
-P = BBxParser  # short alias for parse-tree context classes
 
 
 class ExpressionMixin:

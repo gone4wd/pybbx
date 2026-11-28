@@ -2,14 +2,11 @@
 
 from decimal import Decimal
 from typing import List
-from antlr4 import CommonTokenStream, InputStream
-from bbxgen.BBxLexer import BBxLexer
-from .errors import BBxSyntaxError, _CollectingErrorListener
+from .errors import BBxSyntaxError
 from .program import Stmt, Func
 
-from bbxgen.BBxParser import BBxParser
+from .ir import P
 
-P = BBxParser  # short alias for parse-tree context classes
 from .values import unquote
 
 
@@ -25,24 +22,18 @@ class LoaderMixin:
         P.FnendStmtContext, P.DataStmtContext,
     )
 
-    def parse(self, source: str):
-        if not source.endswith("\n"):
-            source += "\n"
-        listener = _CollectingErrorListener()
-        lexer = BBxLexer(InputStream(source))
-        lexer.removeErrorListeners()
-        lexer.addErrorListener(listener)
-        parser = BBxParser(CommonTokenStream(lexer))
-        parser.removeErrorListeners()
-        parser.addErrorListener(listener)
-        tree = parser.program()
-        if listener.errors:
-            raise BBxSyntaxError("; ".join(listener.errors[:10]))
-        return tree, parser
+    def compile(self, source: str):
+        """Source text -> IR tree. The compiler (and so ANTLR) is imported only when needed,
+        so a runtime that only loads compiled programs never touches it."""
+        from .compiler import compile_source
+        return compile_source(source)
 
     def load(self, source: str):
+        self.load_tree(self.compile(source))
+
+    def load_tree(self, tree):
+        """Install an IR tree (from compile or ir.load) as the program."""
         self._reset_state()
-        tree, _ = self.parse(source)
         self._flatten(tree)
         self._link_blocks()
 

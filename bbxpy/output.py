@@ -6,9 +6,8 @@ from .errors import BBxError
 from .values import TabMarker, fmt_num
 from .files import Channel
 
-from bbxgen.BBxParser import BBxParser
+from .ir import P
 
-P = BBxParser  # short alias for parse-tree context classes
 
 
 class OutputMixin:

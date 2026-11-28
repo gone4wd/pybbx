@@ -8,9 +8,8 @@ from decimal import Decimal, InvalidOperation, ROUND_DOWN, ROUND_HALF_UP
 from .errors import ERROR_MESSAGES, BBxError
 from .values import ZERO, ONE, TabMarker, fmt_num
 
-from bbxgen.BBxParser import BBxParser
+from .ir import P
 
-P = BBxParser  # short alias for parse-tree context classes
 
 
 class BuiltinsMixin:

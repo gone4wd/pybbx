@@ -5,9 +5,8 @@ import sqlite3
 from typing import Any, Dict, Optional
 from .errors import BBxError
 from .files import KeyedStore, Channel
-from bbxgen.BBxParser import BBxParser
+from .ir import P
 
-P = BBxParser  # short alias for parse-tree context classes
 
 
 class FileMixin:

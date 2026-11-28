@@ -13,15 +13,16 @@ A BBx (BASIS Business BASIC) interpreter in Python, parsed with ANTLR. Repo: git
     pip install -r requirements.txt
     python bbx_interpreter.py examples/hello.bbx
     python bbx_interpreter.py --tree prog.bbx        # print the parse tree
-    python -m pytest -q tests                        # 275 tests at last run; all must pass
+    python -m pytest -q tests                        # 282 tests at last run; all must pass
 
 Delete stray `examples/*.dat` files before re-running examples (MKEYED fails if the file exists). `examples/microerp/` is a multi-program order system (customers, items, orders, reports) used as a regression test bed; both have READMEs, and `tests/test_microerp.py` and `tests/test_microerp_full.py` (menus, error paths, rounding, ordering, persistence, real CLI, 120-order run) drive the latter.
 
 ## Layout
 - `grammar/BBxLexer.g4`, `grammar/BBxParser.g4` — the grammars. New keywords go in the lexer **before** `IDENT`.
-- `bbxgen/` — generated parser, checked in. Regenerate with `sh build_parser.sh` (uses antlr-ng via npm, no Java) after any grammar edit, then run the tests.
+- `bbxgen/` — generated parser, checked in. Regenerate with `sh build_parser.sh` (uses antlr-ng via npm, no Java; it also runs `tools/gen_ir_schema.py`) after any grammar edit, then run the tests.
+- **Compiler/runtime split (task #34).** `compiler.py` is the only module that imports ANTLR; it turns source into an IR tree (`ir.py`: `Node`/`Tok` classes named and accessed like the ANTLR contexts, generated from `ir_schema.py`). The runtime walks only the IR, so `bbxpy` runs compiled `.bbc` files with no antlr4 installed (`tests/test_compiled.py` proves it). `--compile prog.bbx [out.bbc]` writes one; CALL and RUN accept `.bbc`. After a grammar change, regenerate `ir_schema.py`; never import `antlr4` or `bbxgen` outside `compiler.py` and `tools/`.
 - `bbxpy/` — the interpreter as mixins combined in `interpreter.py`:
-  - `loader.py` parse, flatten into a statement list, link blocks; `runtime.py` run loop, variables, PRECISION, error branching
+  - `loader.py` flatten the IR into a statement list, link blocks; `compiler.py` source to IR (ANTLR); `ir.py` IR node classes, dump and load; `runtime.py` run loop, variables, PRECISION, error branching
   - `expressions.py`, `builtins.py`, `templates.py`, `masks.py` — expressions, functions, templates, string masks
   - `control.py` — IF/FOR/WHILE/SWITCH/GOSUB/ON/DEF FN/END; `statements.py` — assignment, INPUT, DIM, DATA, SETERR
   - `iolist.py` — item lists, IOLIST, verify options; `output.py`, `fileio.py`, `files.py` — output, channels, SQLite-backed keyed files

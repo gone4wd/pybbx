@@ -5,14 +5,15 @@ GOSUB/loop stacks, DATA, precision) while channels and the console stay shared (
 The caller's state is saved first and restored on the way out. By-reference arguments are
 copied in at ENTER and copied back when the called program returns; X[ALL] arrays are shared."""
 
+import io
 import os
 from decimal import Decimal
+from . import ir
 from .errors import BBxError, BBxRuntimeError, BBxSyntaxError
 from .program import Frame
 
-from bbxgen.BBxParser import BBxParser
+from .ir import P
 
-P = BBxParser  # short alias for parse-tree context classes
 
 # Everything that makes up one program's task state. Channels and the console are not here.
 TASK_ATTRS = (
@@ -36,11 +37,14 @@ class CallMixin:
         path = self._path(name)
         if not os.path.isfile(path):
             raise BBxError(12, name)
-        with open(path, encoding="utf-8") as fh:
-            source = fh.read()
         try:
-            tree, _ = self.parse(source)
-        except BBxSyntaxError as exc:
+            with open(path, "rb") as fh:
+                raw = fh.read()
+            if raw.startswith(ir.MAGIC):  # a compiled program
+                tree = ir.load(io.BytesIO(raw))
+            else:
+                tree = self.compile(raw.decode("utf-8"))
+        except (BBxSyntaxError, ValueError) as exc:
             raise BBxError(45, f"{name}: {exc}")
         return tree, label.strip().upper()
 

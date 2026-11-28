@@ -6,9 +6,8 @@ from .errors import BranchTaken, BBxError, BBxRuntimeError
 from .values import ZERO
 from .program import Frame
 
-from bbxgen.BBxParser import BBxParser
+from .ir import P
 
-P = BBxParser  # short alias for parse-tree context classes
 
 
 class RuntimeMixin:

@@ -14,9 +14,8 @@ from typing import Any, Callable, List
 from .errors import BBxError, BranchTaken
 from .values import fmt_num, unquote
 
-from bbxgen.BBxParser import BBxParser
+from .ir import P
 
-P = BBxParser
 
 
 class IoListMixin:

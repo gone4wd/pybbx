@@ -3,9 +3,8 @@
 from .errors import BBxError
 from .values import ONE
 
-from bbxgen.BBxParser import BBxParser
+from .ir import P
 
-P = BBxParser  # short alias for parse-tree context classes
 
 
 class ControlMixin:
