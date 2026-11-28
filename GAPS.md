@@ -160,3 +160,19 @@ In scope and still to do, in the order I would take them (all need your go-ahead
 7. #24: the Rust port decision, once the scope above is stable.
 
 Out of scope now: everything in section 0.3.
+
+## 7. Found while building the micro ERP (microerp/, 2026-11-28)
+
+| # | Finding | Doc | Code | Sev |
+|---|---|---|---|---|
+| 1 | Precision on `CALL` | The CALL page saves and restores precision on `CALL`/`EXIT` but does not list it among the things reset on entry, so a called program starts with the caller's precision | **Fixed.** Used to reset to 16 on every call (tests/test_microerp.py) | done |
+| 2 | Text typed into a numeric `INPUT` | The READ/INPUT pages describe verify options, and real BBx may re-prompt | Raises error 26 and leaves the statement. The same difference as section 2 item 14 (failed verify is an error, not a re-prompt) | M |
+| 3 | `INPUT` at end of input | Not documented on the pages I read; a terminal never reaches it | Error 2 (end of file). Programs must trap it or loop forever, as the first microerp menu did | L |
+| 4 | `READ`/`REMOVE` with a key longer than the file's key size | Not documented | `READ (ch,KEY=k,DOM=lbl)` takes the `DOM=` branch (record not found); a `WRITE` with a long key is error 45. Real behaviour unknown | L |
+| 5 | Function-level `ERR=` in `DATE(n:format)` | Every function syntax shows `ERR=lineref` | Not accepted inside the colon form (`DATE(5,ERR=H)` works). Needs a grammar change to `maskCall` | L |
+| 6 | Numeric masks | `STR(n:mask)` output is as wide as the mask | Matches, so values need `CVS(...,1)` to left-trim in messages. Recorded here so a program that prints masks inline is not mistaken for a bug | ok |
+| 7 | Rewinding a keyed file | Not found on the pages read (`READ` with `KEY=` first key, or `KEYF()`, would do it) | The sample closes and reopens the channel to start a listing from the first key. Whether a plain `READ (ch,KEY=KEYF(ch))` then continues in order here is untested | L |
+| 8 | `FOR` loop with a jump into `NEXT` from an error branch (`CLOSE (I,ERR=NEXTCH)` then `NEXTCH: NEXT I`) | Not documented | Works here | ok |
+| 9 | `CALL` argument that is `NAME=value` | `CALL` args are expressions, so `A=3` compares | The grammar reads `IDENT=expr` in a `CALL` argument list as an option, so only `ERR=` is allowed and `CALL "p",A=3` is error 45 instead of a comparison | L |
+
+Not found by the sample but worth knowing: a program that calls itself, deep `CALL` nesting (limit 100 here), and `RUN` from inside a called program are untested against real BBx.
