@@ -161,7 +161,7 @@ In scope and still to do, in the order I would take them (all need your go-ahead
 
 Out of scope now: everything in section 0.3.
 
-## 7. Found while building the micro ERP (microerp/, 2026-11-28)
+## 7. Found while building the micro ERP (examples/microerp/, 2026-11-28)
 
 | # | Finding | Doc | Code | Sev |
 |---|---|---|---|---|

@@ -2,7 +2,6 @@
 *.pyc
 __pycache__/
 examples/*.dat
-inventory/*.dat
-microerp/*.dat
+examples/microerp/*.dat
 node_modules/
 package*.json

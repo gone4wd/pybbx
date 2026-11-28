@@ -4,9 +4,9 @@ A small order-to-cash system written in the PRO/5 dialect this interpreter targe
 
 Run from the project root:
 
-    python3 bbx_interpreter.py microerp/erp.bbx
+    python3 bbx_interpreter.py examples/microerp/erp.bbx
 
-Data files (`customers.dat`, `items.dat`, `orders.dat`, `lines.dat`, `control.dat`) are created in `microerp/` on first run. Delete them to start over. Main menu option 5 loads sample customers and items.
+Data files (`customers.dat`, `items.dat`, `orders.dat`, `lines.dat`, `control.dat`) are created in `examples/microerp/` on first run. Delete them to start over. Main menu option 5 loads sample customers and items.
 
 ## Modules
 

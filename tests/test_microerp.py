@@ -4,11 +4,11 @@ import tempfile
 import unittest
 from bbx_interpreter import run_source
 
-ERP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "microerp")
+ERP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples", "microerp")
 
 
 def session(lines, workdir=None):
-    """Run microerp/erp.bbx against a data directory with the given console input."""
+    """Run examples/microerp/erp.bbx against a data directory with the given console input."""
     d = workdir or tempfile.mkdtemp()
     for f in os.listdir(ERP):
         if f.endswith(".bbx"):

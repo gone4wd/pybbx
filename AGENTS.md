@@ -15,7 +15,7 @@ A BBx (BASIS Business BASIC) interpreter in Python, parsed with ANTLR. Repo: git
     python bbx_interpreter.py --tree prog.bbx        # print the parse tree
     python -m pytest -q tests                        # 253 tests at last run; all must pass
 
-Delete stray `examples/*.dat` files before re-running examples (MKEYED fails if the file exists). `inventory/` is a small demo app and `microerp/` is a multi-program order system (customers, items, orders, reports) used as a regression test bed; both have READMEs, and `tests/test_microerp.py` drives the latter.
+Delete stray `examples/*.dat` files before re-running examples (MKEYED fails if the file exists). `examples/microerp/` is a multi-program order system (customers, items, orders, reports) used as a regression test bed; both have READMEs, and `tests/test_microerp.py` drives the latter.
 
 ## Layout
 - `grammar/BBxLexer.g4`, `grammar/BBxParser.g4` — the grammars. New keywords go in the lexer **before** `IDENT`.
