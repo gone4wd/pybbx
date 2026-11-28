@@ -283,6 +283,11 @@ class BBxParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by BBxParser#fnEnd.
+    def visitFnEnd(self, ctx:BBxParser.FnEndContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by BBxParser#printList.
     def visitPrintList(self, ctx:BBxParser.PrintListContext):
         return self.visitChildren(ctx)

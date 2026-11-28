@@ -81,7 +81,7 @@ Missing:
 | Group | Functions |
 |---|---|
 | Logic on strings | `AND()`, `IOR()`, `XOR()`, `NOT()`, `!()` |
-| Keys and files | `KEY()`, `KEYF()`, `KEYL()`, `KEYN()`, `KEYP()`, `KEYR()`, `KGEN()`, `XKGEN()`, `FID()`, `FIN()`, `XFID()`, `XFIN()`, `IND()`, `FILEOPT()`, `FILEOPEN()`, `FILESAVE()`, `DSK()`, `DIR()`, `TBL()`, `TMPL()`, `LINFO()` |
+| Keys and files | `KEYR()`, `KGEN()`, `XKGEN()`, `FID()`, `FIN()`, `XFID()`, `XFIN()`, `IND()`, `FILEOPT()`, `FILEOPEN()`, `FILESAVE()`, `DSK()`, `DIR()`, `TBL()`, `TMPL()`, `LINFO()` |
 | Strings | `FILL()`, `PCK()`, `UPK()`, `SWAP()`, `SSORT()`, `XSSORT()`, `LST()`, `MASK()`, `NULL()`, `CPL()`, `CVS()`, `CVT()`, `LEVENSHTEIN()`, `ADJN()`, `FIELD()`, `NFIELD()`, `HSH()`, `HSA()`, `CRC()`, `CRC16()`, `LRC()`, `ENCRYPT()`, `DECRYPT()` |
 | Time | `TIME()`, `DATE()`, `JUL()`, `GAP()` |
 | System | `ENV()`, `ARGV()`, `PGM()`, `INFO()`, `STBL()`, `SERVERENV()`, `CLIENTENV()`, `TCB()`, `TSK()`, `SSZ()`, `BSZ()`, `EPT()` |
@@ -97,5 +97,5 @@ These areas exist in the interpreter but I did not read their pages: `SWITCH`/`C
 2. ~~Make the grammar accept documented spellings~~ done: hex strings, exponents, `DIM` bounds and fill, `@()` positioning, parameterized mnemonics, parentheses for numeric arrays. Still open from section 2: `array[ALL]` and `*` items (11), `IOLIST`/`IOL=` (12), channel options (13), `INPUT` verify options and channel 0 as the console (14), integer variables (15).
 3. ~~Error handling~~ done: function-level `ERR=`, `SETERR` save/reset/restore with `RETRY`, error 47 for substrings.
 4. Replace the bitwise `AND`/`OR` operators with logical ones and add `AND()`, `IOR()`, `XOR()`, `NOT()`.
-5. Then the file features (see the keyed-file plan): `KNUM=`, `IND=`, `DIR=`, `EXTRACT`, `FIND`, `KEY()` functions.
+5. Then the file features (see the keyed-file plan): `KNUM=`, `IND=`, `DIR=`, `EXTRACT`, `FIND`, (`KEY()` family done, first key chain only).
 6. Read the pages listed in section 5.

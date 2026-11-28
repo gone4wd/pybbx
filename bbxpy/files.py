@@ -64,6 +64,18 @@ class KeyedStore:
             row = self.db.execute("SELECT k FROM records WHERE k>? ORDER BY k LIMIT 1", (after,)).fetchone()
         return row[0] if row else None
 
+    def first_key(self):
+        row = self.db.execute("SELECT k FROM records ORDER BY k LIMIT 1").fetchone()
+        return row[0] if row else None
+
+    def final_key(self):
+        row = self.db.execute("SELECT k FROM records ORDER BY k DESC LIMIT 1").fetchone()
+        return row[0] if row else None
+
+    def prev_key(self, before: str):
+        row = self.db.execute("SELECT k FROM records WHERE k<? ORDER BY k DESC LIMIT 1", (before,)).fetchone()
+        return row[0] if row else None
+
     def close(self):
         self.db.close()
 

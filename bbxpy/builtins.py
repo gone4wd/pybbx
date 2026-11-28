@@ -43,6 +43,46 @@ class BuiltinsMixin:
 
     def fn_ucs(self, a): return self._str(a[0]).upper()
 
+    # Key functions (KEY/KEYF/KEYL/KEYN/KEYP page). The file pointer sits on the next record to
+    # be read: after READ of key k, KEYP() is k and KEY() is the key after k.
+    def _keyed(self, a):
+        c = self._channel(self._int(a[0]))
+        if c.kind != "keyed":
+            raise BBxError(17, "not a keyed file")
+        return c
+
+    @staticmethod
+    def _need(key):
+        if key is None:
+            raise BBxError(2, "end of file")
+        return key
+
+    def _pointer(self, c):
+        """Key of the record at the file pointer, or None at end of file."""
+        return c.records.next_key(c.last_key)
+
+    def fn_key(self, a):
+        c = self._keyed(a)
+        return self._need(self._pointer(c))
+
+    def fn_keyf(self, a):
+        return self._need(self._keyed(a).records.first_key())
+
+    def fn_keyl(self, a):
+        return self._need(self._keyed(a).records.final_key())
+
+    def fn_keyn(self, a):
+        c = self._keyed(a)
+        cur = self._need(self._pointer(c))
+        return self._need(c.records.next_key(cur))
+
+    def fn_keyp(self, a):
+        c = self._keyed(a)
+        cur = self._pointer(c)
+        if cur is None:
+            return self._need(c.records.final_key())
+        return self._need(c.records.prev_key(cur))
+
     def fn_lcs(self, a): return self._str(a[0]).lower()
 
     def fn_pad(self, a):

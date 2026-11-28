@@ -67,6 +67,7 @@ target     : IDENT | NUMBER ;
 paramList  : IDENT (COMMA IDENT)* ;
 dataItem   : MINUS? NUMBER | STRING ;
 exprList   : expr (COMMA expr)* ;
+fnEnd      : END EQ expr ;                 // function-level END=label
 
 // Items are separated by ','. A trailing ',' suppresses the newline (unverified against BBx).
 printList  : printItem (COMMA printItem?)* ;
@@ -115,7 +116,7 @@ primary
     | HEXSTRING                                               # hexLit
     | IDENT LPAREN expr COLON expr RPAREN                     # maskCall
     | FNNAME (LPAREN exprList? RPAREN)?                       # userFnCall
-    | IDENT LPAREN exprList? RPAREN                           # callOrSubstr
+    | IDENT LPAREN exprList? (COMMA fnEnd)? RPAREN            # callOrSubstr
     | IDENT LBRACK exprList RBRACK                            # arrayElem
     | FIELDREF                                                # fieldRef
     | IDENT                                                   # variable

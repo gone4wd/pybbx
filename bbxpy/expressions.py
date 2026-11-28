@@ -118,14 +118,28 @@ class ExpressionMixin:
         name = ctx.IDENT().getText().upper()
         args_ctx = list(ctx.exprList().expr()) if ctx.exprList() is not None else []
 
-        # Function-level ERR=label: a trailing "ERR=label" argument (Error Trapping Rules)
-        err_label = None
-        if len(args_ctx) > 1 and args_ctx[-1].getText().upper().startswith("ERR=") and name in self.builtins:
-            err_label = args_ctx.pop().getText()[4:]
+        # Function-level options: trailing ERR=label / END=label (and IND=, KNUM= for the key
+        # functions). END= takes end-of-file (error 2) ahead of ERR= (Error Trapping Rules).
+        opts = {}
+        if ctx.fnEnd() is not None:
+            opts["END"] = ctx.fnEnd().expr().getText()
+        if name in self.builtins:
+            while len(args_ctx) > 1:
+                text = args_ctx[-1].getText()
+                key = text.split("=", 1)[0].upper()
+                if "=" not in text or key not in ("ERR", "END", "IND", "KNUM"):
+                    break
+                opts[key] = text.split("=", 1)[1]
+                args_ctx.pop()
+        if opts:
             try:
                 return self._call_builtin(name, args_ctx)
             except BBxError as exc:
-                self._branch_on_error(exc.code, self._resolve_label_text(err_label))
+                label = opts.get("END") if exc.code == 2 else None
+                label = label or opts.get("ERR")
+                if label is None:
+                    raise
+                self._branch_on_error(exc.code, self._resolve_label_text(label))
                 raise BranchTaken()
 
         if not self._is_str(name) and name in self.arrays:  # A(1) for A[1] (accepted for porting)

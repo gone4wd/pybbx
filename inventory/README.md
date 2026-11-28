@@ -9,5 +9,5 @@ Run from the project root (`bbx/`):
 Menu: 1 add, 2 look up, 3 delete, 4 list all, 5 quit.
 Data is saved in `inventory/inventory.dat` (created on first run; delete it to start over).
 
-Notes: the SKU is the file key and is also stored in the record so the list can print it.
+Notes: the SKU is the file key; the list gets it with `KEY()`.
 Adding an existing SKU is refused. Items list in SKU order.

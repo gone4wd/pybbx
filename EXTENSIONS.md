@@ -71,3 +71,8 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 | C28 | `INPUT` accepts leading prompt items (string, mnemonic, `@()`) before the variables, on the console only | READ page example `INPUT (0,ERR=1000)@(5,20),'CE',"ENTER NAME:"`; channel 0 as the console is not supported |
 | C29 | String array elements created with `(len,fill)` are plain strings, not fixed-length | DIM page says elements are "initialized like a simple string" |
 | C30 | Lexer allows 1-character mnemonic names and any length | Strings page says 2 to 16 |
+
+## KEY functions (task #13)
+- `KEY()`, `KEYF()`, `KEYL()`, `KEYN()`, `KEYP()` follow the KEY page. The file pointer is modelled as "the next record to read", so after `READ` of key k, `KEYP()` is k and `KEY()` is the key after it. The page does not say this directly; it is inferred from its `READ(1,KEY=A$)` / `KEYP()` example.
+- `IND=` and `KNUM=` are accepted and ignored (the page calls `IND=` a utility option; `KNUM=` waits for multiple keys, task #7). A `WRITE` does not move the pointer.
+- Function-level `END=label` needed a small grammar rule; `ERR=` is read from the argument text.
