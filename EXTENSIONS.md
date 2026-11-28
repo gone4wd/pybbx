@@ -118,3 +118,9 @@ Pages read: CALL, ENTER, EXIT, RUN, RESET, WAIT. The RELEASE base page was not r
 - `RESET` returns precision to this interpreter's default of 16, not the 2 the RESET page names, to match the PRECISION default above. It also clears the GOSUB and FOR state of the current level.
 - `WAIT` accepts any non-negative number of seconds (the page says 0 to 255 and "some systems" allow longer).
 - `CONTINUE`, `CLEAR`, `BEGIN`, `START`, `SETESC`, `XCALL`, `LOAD` and console-mode `RUN` are not done.
+
+## BBj features accepted beyond the PRO/5 target
+Two BBj pages ([differences](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/BBj_Enhancements/bbj_bbx_differences.htm), [language changes](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/BBj_Enhancements/miscellaneous_language_changes_for_bbj.htm)) list these as new in BBj, so they are extensions relative to PRO/5, not PRO/5 behaviour:
+- Programs without line numbers (PRO/5 programs are numbered; labels are accepted either way).
+- Multi-line `IF ... THEN` / `ELSE` / `ENDIF` blocks. PRO/5 has the one-line `IF` with `ELSE` and `FI`.
+- PRO/5 limits not enforced here: numeric range ±1E±64, 32-character identifier length.

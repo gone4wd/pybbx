@@ -1,12 +1,51 @@
 # Gaps between this interpreter and the BASIS documentation
 
-Compared on 2026-11-28 against the BASIS help pages (documentation.basis.cloud). This file lists what is **missing**, what **differs**, and what was **not checked**. EXTENSIONS.md is the other direction: things this interpreter has that BBx does not.
+Compared on 2026-11-28 against the BASIS help pages (documentation.basis.cloud), **scoped to PRO/5 in character mode** (decided 2026-11-28; see section 0). This file lists what is **missing**, what **differs**, and what was **not checked**. EXTENSIONS.md is the other direction: things this interpreter has that BBx does not.
 
 How to read it: "Doc" is what the page says. "Code" is what bbxpy does today. Severity is my judgment: **H** changes the results of ordinary programs, **M** breaks less common programs, **L** rarely matters.
 
 Pages used: [Verbs list](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/Alphabetical_Verbs.htm), [Functions list](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/Alphabetical_Functions.htm), [IF](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/if_verb.htm), [IF (BBj)](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/bbj-commands/if_then_else_statements_bbj.htm), [FOR/NEXT](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/for_next_verbs.htm), [WRITE](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/write_verb.htm), [PRINT](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/print_verb.htm), [READ](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/read_verb.htm), [DIM](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/dim_verb.htm), [TIM](https://documentation.basis.cloud/BASISHelp/WebHelp/commands/variables/tim_variable.htm), [Strings](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/Language_Concepts/strings.htm), [Substrings](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/Language_Concepts/substrings.htm), [Numeric constants, variables and arrays](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/Language_Concepts/numeric_constants_variables_and_arrays.htm), [Numeric precision and range](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/Language_Concepts/numeric_precision_and_range.htm), [Error trapping rules](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/Language_Concepts/error_trapping_rules.htm). Pages from steps 1 to 3 (STR, PAD, NUM, RND, SERIAL, MKEYED, Numeric Output, operators) are already covered in README.md and EXTENSIONS.md.
 
 The doc was read through a page summarizer, so a detail the summary left out may exist on the page. Items marked "page silent" mean the summary said so; they are worth a second look at the page itself.
+
+## 0. Scope: PRO/5 character mode
+
+Target: PRO/5. Out of scope: Visual PRO/5 (GUI) and BBj. PROGRESSION/4 was the first choice, but no documentation for it is available.
+
+**How reliable the tags are.** The Verbs and Functions list pages carry no product markers. Their "BBj-Specific Description" column means a BBj variant page exists, not that the verb is BBj-only, and the page summarizer treated it both ways. The only firm PRO/5-versus-BBj facts come from two pages: [BBj Changes from Earlier Versions of BASIS Products](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/BBj_Enhancements/bbj_bbx_differences.htm) and [Miscellaneous Language Changes for BBj](https://documentation.basis.cloud/BASISHelp/WebHelp/usr/BBj_Enhancements/miscellaneous_language_changes_for_bbj.htm). Tags below marked **page** come from those; **list** means inferred from the list page and needs a check on the individual page before work starts.
+
+### 0.1 BBj features this interpreter accepts (not PRO/5)
+
+| Feature | Tag | Status here |
+|---|---|---|
+| Optional line numbers (PRO/5 programs are numbered) | page | Accepted; EXTENSIONS |
+| Multi-line `IF..THEN..ELSE..ENDIF` | page | Accepted; EXTENSIONS. The one-line `IF` with `FI` is the PRO/5 form |
+| Substrings on any string expression, e.g. `FID(1)(1,1)` | page | Substring read on variables only today; the call form is not checked |
+| Unlimited dimensions (`DIMS()`) | page | Not accepted: three dimensions maximum, which matches PRO/5 |
+| `[]` as `[ALL]`; numeric array init `DIM A[10](1)` | page | Not accepted (correct for PRO/5) |
+| `PRECISION n,x` second argument | page | Not accepted (correct for PRO/5) |
+| `REM` must be followed by a space | page | Lexer accepts `REM` alone; either way is fine for PRO/5 |
+| `ENV()`, `MASK()` (Perl-style), `DIMS()`, `TCB(14)`, template types `A` and `O`, `XKEYED`, `VKEYED` | page | Not implemented; leave out |
+
+### 0.2 PRO/5 limits this interpreter does not enforce
+
+| Limit (PRO/5 per page) | Status here | Sev |
+|---|---|---|
+| Numeric range ±1E±64 with 16 digits | Decimal has no range limit, so overflow never errors | M |
+| Program identifiers and user-function names up to 32 characters | Any length | L |
+| Three dimensions maximum | Enforced | ok |
+| User-defined attribute strings up to 255 bytes; string mnemonic arguments up to 250 bytes | Not enforced | L |
+| Field types `I` and `U` are 6 bytes (BBj: 8) | Template types other than `C` and `N` are not implemented | M |
+
+### 0.3 Out of scope (do not build)
+
+| Group | Items | Basis |
+|---|---|---|
+| Visual PRO/5 GUI | window, control, menu, resource and clipboard verbs and functions: `WININFO()`, `MENUINFO()`, `RES*()`, `CLIP*()`, `CLIPCLEAR`, `CLIPFROMFILE`, `CLIPFROMSTR`, `CLIPLOCK`, `CLIPTOFILE`, `CLIPUNLOCK`, `RESCLOSE`, `SENDMSG()`, `MSGBOX()`, `NOTICE()`, `PROMPT()` | GUI by name |
+| BBj objects | `CLASS`, `CLASSEND`, `METHOD`, `METHODEND`, `INTERFACE`, `INTERFACEEND`, `DECLARE`, `USE`, `THROW`, `CALLBACK`, `REMOVE_CALLBACK`, `PROCESS_EVENTS`, `DENUM`, `FULLTEXT`, `PUB()`, `SCALL()` | list |
+| BBj file and data verbs | `XKEYED`, `VKEYED`, `JKEYED`, `JOPEN`, `JERASE`, `XFILE`, `REDIM`, `SETTERM`, `TCLOSE`, `TCOMMIT`, `TROLLBACK`, `SQLCOMMIT`, `SQLROLLBACK` | list; check each page first, since transactions and `SETTERM` may exist in PRO/5 |
+| Unclear | `SAVEP`, `SCAN`, `CLEARP` (they edit programs, so low value anyway) | list |
+| Removed in BBj, so only PRO/5 has them | `CISAM`, plotter devices, `CLIPLOCK` | page |
 
 ## 1. Behavior that differs from the docs
 
@@ -20,11 +59,11 @@ The doc was read through a page summarizer, so a detail the summary left out may
 | 6 | Untrapped errors | Console mode prints the error number and the offending line | Prints `!ERROR=n at line L (text)` and exits (the number format follows the NUM page) | L |
 | 7 | Substring range errors | A reference outside the string is error 47; `A$(0,0)` is allowed and gives a null string; `start` may be N+1 only when `length` is 0 | **Fixed.** Error 47 for out-of-range references | done |
 | 8 | Array subscript errors | An out-of-range or wrong-count subscript is an error (number not on the page) | My error 41 | L |
-| 9 | Variable names | A letter followed by up to 31 letters, digits or underscores; may not start with `FN` | Any length; the `FN` prefix rule is not enforced | L |
+| 9 | Variable names | A letter followed by up to 31 letters, digits or underscores; may not start with `FN`. PRO/5 limits names to 32 characters (BBj: unlimited) | Any length; the `FN` prefix rule is not enforced | L |
 | 10 | Unassigned variables | Numbers are 0 and strings are null, and SETOPTS can change this | Same defaults; SETOPTS not implemented | L |
 | 11 | `TIM` | Fractional hours (`14.50`) | Fractional hours, rounded to `PRECISION`. Matches | ok |
 | 12 | `DIM A$(n)` | The page says `DIM A$(5,"*")` equals `LET A$="*****"`, and `DIM` does not make a simple string fixed-length | `DIM A$(n)` makes a fixed-length string (my design); the fill argument is not accepted | M |
-| 13 | `IF` | One-line form with `ELSE` and a closing `FI`/`ENDIF`; "ELSE pairs with the most recent THEN that has no ELSE"; the multi-line block form is a BBj feature | Block `IF` works (BBj behavior); **`FI` is now accepted**; nested one-line pairing is untested | partly |
+| 13 | `IF` | One-line form with `ELSE` and a closing `FI`/`ENDIF`; "ELSE pairs with the most recent THEN that has no ELSE"; the multi-line block form is a BBj feature (section 0.1) | Block `IF` works (a BBj feature, kept as an extension); **`FI` is now accepted**; nested one-line pairing is untested | partly |
 | 15 | `DEF FN` | Executing `FNEND` is error 24; `FNERR n` raises error n at the call; arguments are not dummy variables (the page's example says `FNA(4)` assigns 4 to `Z`) | **Mostly fixed.** Error 24 and `FNERR` done, argument count/type errors (45/26) are my numbers. **Kept as an extension (decided):** parameters are local to each call, which keeps recursion working but differs from the page (EXTENSIONS.md). Not enforced: DEF must start a line without a label, the multi-line restrictions (no `OPEN`, `CLOSE`, `CALL`...), `FNA%` names being unsupported | M |
 | 14 | `PRECISION` default | The page states no default and guarantees 16 digits | **Default 16** (your decision; the page states no default) | done |
 
@@ -59,15 +98,15 @@ Missing, grouped by what they would take:
 |---|---|
 | Control flow | `CONTINUE`, `CLEAR`, `BEGIN`, `START`, `SETESC`/`ESCAPE` (`EXIT`, `RELEASE`, `RESET`, `WAIT` done in task #21; `EXITTO` is a plain branch) |
 | Calling programs | `XCALL`, `LOAD`, `MERGE`, `PROGRAM`, `EXECUTE`, `START` (`CALL`, `ENTER`, `RUN` done in task #21; `RUN` without a name is console-only) |
-| Data | `CLEAR`, `REDIM`, `STRING`, `FIELD`, `FLOATINGPOINT`, `SETOPTS` (`IOLIST` done) |
-| Files | `EXTRACT`, `FIND`, `INPUTE`, `INPUTN`, `LOCK`, `UNLOCK`, `FILE`, `FILEOPT`, `CHANOPT`, `INITFILE`, `INDEXED`, `DIRECT`, `SORT`, `XKEYED`, `VKEYED`, `JKEYED`, `JOPEN`, `JERASE`, `XFILE`, `CISAM`, `ERASE`, `RENAME`, `CHDIR`, `MKDIR`, `RMDIR`, `PREFIX`, `SETDRIVE`, `TABLE`, `SELECT` |
+| Data | `CLEAR`, `STRING`, `FIELD`, `FLOATINGPOINT`, `SETOPTS` (`IOLIST` done) |
+| Files (in scope) | `EXTRACT`, `FIND`, `INPUTE`, `INPUTN`, `LOCK`, `UNLOCK`, `FILE`, `FILEOPT`, `CHANOPT`, `INITFILE`, `INDEXED`, `DIRECT`, `SORT`, `CISAM`, `ERASE`, `RENAME`, `CHDIR`, `MKDIR`, `RMDIR`, `PREFIX`, `SETDRIVE`, `TABLE`, `SELECT` (`XKEYED`, `VKEYED`, `JKEYED`, `JOPEN`, `JERASE`, `XFILE` out of scope) |
 | Errors and tracing | `ESCAPE`, `ESCON`/`ESCOFF`, `SETESC`, `SETTRACE`, `ENDTRACE`, `DUMP` |
 | Time and system | `SETDAY`, `SETTIME`, `SETTERM`, `RESERVE`, `DISABLE`, `ENABLE`, `BACKGROUND`, `BEGIN` |
-| SQL | `SQLOPEN`, `SQLCLOSE`, `SQLEXEC`, `SQLPREP`, `SQLSET`, `SQLCOMMIT`, `SQLROLLBACK` |
-| Transactions | `TCLOSE`, `TCOMMIT`, `TROLLBACK` |
-| Clipboard and resources | `CLIPCLEAR`, `CLIPFROMFILE`, `CLIPFROMSTR`, `CLIPLOCK`, `CLIPTOFILE`, `CLIPUNLOCK`, `RESCLOSE`, `ADDR`, `LCHECKIN`, `UPDATELIC` |
+| SQL | `SQLOPEN`, `SQLCLOSE`, `SQLEXEC`, `SQLPREP`, `SQLSET` in scope (the 1.05 read.me lists SQL access); `SQLCOMMIT`, `SQLROLLBACK` out of scope. Large; needs a decision |
+| Transactions | `TCLOSE`, `TCOMMIT`, `TROLLBACK`: unclear whether PRO/5 has them (the 1.05 read.me mentions transaction tracking); check pages first |
+| Clipboard and resources | out of scope (section 0.3), except `ADDR`, `LCHECKIN`, `UPDATELIC`, which are licensing and low value |
 | Program editing (not meaningful for a script runner) | `AUTO`, `EDIT`, `LIST`, `RENUM`, `SAVE`, `SAVEP`, `SCAN`, `CLEARP`, `DROP`, `DELETE` |
-| BBj object features | `CLASS`, `CLASSEND`, `METHOD`, `METHODEND`, `INTERFACE`, `INTERFACEEND`, `DECLARE`, `USE`, `THROW`, `CALLBACK`, `REMOVE_CALLBACK`, `PROCESS_EVENTS`, `DENUM`, `FULLTEXT` |
+| BBj object features | out of scope (section 0.3) |
 
 `REM` is handled by the lexer; its details were not compared.
 
@@ -82,11 +121,11 @@ Missing:
 | Group | Functions |
 |---|---|
 | Logic on strings | ~~`AND()`, `IOR()`, `XOR()`, `NOT()`~~ done; `!()` works as the `!` operator |
-| Keys and files (`KEY`, `KEYF`, `KEYL`, `KEYN`, `KEYP` done) | `KEYR()`, `KGEN()`, `XKGEN()`, `FID()`, `FIN()`, `XFID()`, `XFIN()`, `IND()`, `FILEOPT()`, `FILEOPEN()`, `FILESAVE()`, `DSK()`, `DIR()`, `TBL()`, `TMPL()`, `LINFO()` |
-| Strings | `FILL()`, `PCK()`, `UPK()`, `SWAP()`, `SSORT()`, `XSSORT()`, `LST()`, `MASK()`, `NULL()`, `CPL()`, `CVS()`, `CVT()`, `LEVENSHTEIN()`, `ADJN()`, `FIELD()`, `NFIELD()`, `HSH()`, `HSA()`, `CRC()`, `CRC16()`, `LRC()`, `ENCRYPT()`, `DECRYPT()` |
+| Keys and files (`KEY`, `KEYF`, `KEYL`, `KEYN`, `KEYP` done) | `KEYR()`, `KGEN()`, `FID()`, `FIN()`, `IND()`, `FILEOPT()`, `FILEOPEN()`, `FILESAVE()`, `DSK()`, `DIR()`, `TBL()`, `TMPL()`, `LINFO()`. `XFID()`, `XFIN()`, `XKGEN()`, `XSSORT()` follow `XKEYED` and are out of scope |
+| Strings | `FILL()`, `PCK()`, `UPK()`, `SWAP()`, `SSORT()`, `LST()`, `NULL()`, `CPL()`, `CVS()`, `CVT()`, `LEVENSHTEIN()`, `ADJN()`, `FIELD()`, `NFIELD()`, `HSH()`, `HSA()`, `CRC()`, `CRC16()`, `LRC()`, `ENCRYPT()`, `DECRYPT()` |
 | Time | `TIME()`, `DATE()`, `JUL()`, `GAP()` |
-| System | `ENV()`, `ARGV()`, `PGM()`, `INFO()`, `STBL()`, `SERVERENV()`, `CLIENTENV()`, `TCB()`, `TSK()`, `SSZ()`, `BSZ()`, `EPT()` |
-| Other | `IFF()`, `FNx()` (my `FN` names differ), `NEVAL()`, `SEVAL()`, `CAST()`, `FBIN()`, `FDEC()`, `CTRL()`, `PUB()`, `SCALL()`, `SENDMSG()`, `NOTICE()`, `MSGBOX()`, `PROMPT()`, `SQLERR()`, `SQLFETCH()`, `SQLLIST()`, `SQLTABLES()`, `SQLTMPL()`, window, menu and resource functions (`WININFO()`, `MENUINFO()`, `RES*()`, `CLIP*()`) |
+| System | `ARGV()`, `PGM()`, `INFO()`, `STBL()`, `SERVERENV()`, `CLIENTENV()`, `TCB()`, `TSK()`, `SSZ()`, `BSZ()`, `EPT()` |
+| Other | `IFF()`, `FNx()` (my `FN` names differ), `NEVAL()`, `SEVAL()`, `CAST()`, `FBIN()`, `FDEC()`, `CTRL()`, `SQLERR()`, `SQLFETCH()`, `SQLLIST()`, `SQLTABLES()`, `SQLTMPL()`. GUI, resource, clipboard, `PUB()`, `SCALL()`, `SENDMSG()`, `NOTICE()`, `MSGBOX()` and `PROMPT()` are out of scope |
 
 ## 5. Page comparison, second pass
 
@@ -107,12 +146,15 @@ Still not compared: `DAY`, `ERR`, integer variables, numeric overflow, rounding,
 
 ## 6. Suggested order
 
-Done: everyday results, grammar spellings, error handling, logical `AND`/`OR` with the bitwise functions, flow-control and `DATA` pages, `KEY()` family, `DEF FN`, item lists (`array[ALL]`, `*`, `IOLIST`, verify options, channel 0, integer variables).
+Done: everyday results, grammar spellings, error handling, logical `AND`/`OR` with the bitwise functions, flow-control and `DATA` pages, `KEY()` family, `DEF FN`, item lists (`array[ALL]`, `*`, `IOLIST`, verify options, channel 0, integer variables), calling programs (`CALL`, `ENTER`, `EXIT`, `RUN`, `RELEASE`, `RESET`, `WAIT`).
 
-Still to do, tracked as tasks:
-- #7 and #20: multiple, duplicate and segmented keys; channel options (`KNUM=`, `IND=`, `DIR=`, `TIM=`, `SIZ=`, `LEN=`, `TBL=`); `EXTRACT`, `FIND` and the other file verbs.
-- #16 and #18: cursor addressing (see CURSOR.md) and `SETOPTS`/`OPTS`, including the bare `PRINT` linefeed.
-- #21: missing control-flow and data verbs, and the shared FOR/GOSUB/WHILE stack.
-- #22: missing built-in functions.
-- #23 and #25: small behavior gaps and numeric types (overflow, rounding, string comparison, `DAY`, variable names).
-- #24: the Rust port.
+In scope and still to do, in the order I would take them (all need your go-ahead):
+1. #25 and #23: PRO/5 numeric limits (range ±1E±64 overflow), rounding, string comparison, `DAY`, name length: small, and they change results.
+2. #22: missing functions that are PRO/5 (`FILL`, `SWAP`, `PCK`, `UPK`, `SSORT`, `LST`, `CVS`, `CRC`, `TIME`, `DATE`, `JUL`, `ARGV`, `PGM`, `INFO`, `STBL`, `IFF`, `CAST`, ...). Each needs its page checked for a PRO/5 form first.
+3. #7 and #20: multiple, duplicate and segmented keys; channel options (`KNUM=`, `IND=`, `DIR=`, `TIM=`, `SIZ=`, `LEN=`, `TBL=`); `EXTRACT`, `FIND`, `LOCK`, `ERASE`, `RENAME`, `INPUTN`.
+4. #16 and #18: cursor addressing (CURSOR.md), `SETOPTS`/`OPTS`, bare `PRINT`.
+5. Left from #21: `CONTINUE`, `CLEAR`, `BEGIN`, `START`, `SETESC`, `XCALL`, `LOAD`, console-mode `RUN`, and the shared FOR/GOSUB/WHILE stack.
+6. Decide: SQL verbs and transactions (large; PRO/5 has SQL access per the 1.05 read.me), and the template field types other than `C` and `N`.
+7. #24: the Rust port decision, once the scope above is stable.
+
+Out of scope now: everything in section 0.3.
