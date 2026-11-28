@@ -181,3 +181,6 @@ Not found by the sample but worth knowing: a program that calls itself, deep `CA
 `tests/test_microerp_full.py` adds 22 scenarios: bad and blank menu choices at every level; customer and item add, duplicate, over-long key, delete rules and list ordering; order line validation, tax rounding, credit-limit boundary, view and invoice; report edge cases (empty files, reorder boundary, average); trapped error keeps channels usable; input ending mid-order; second run keeps data and the order counter; the real command line; a 120-order run (6-digit key ordering, about 1s). Suite: 275 passing.
 - **No new interpreter bugs found** in this pass. The only failures were wrong test expectations (mask padding of numeric output, scripted input out of step with the menu loops).
 - Not covered: multiple or duplicate keys (#7), cursor addressing (#16), record locking (#20), since the micro ERP does not use them.
+
+## 9. Planned: record locking (added 2026-11-28, not started)
+LOCK/UNLOCK, EXTRACT and lock-taking READ options, lock-conflict errors, release on CLOSE/END. Overlaps #20. The SQLite stand-in is single-process, so locks only matter between channels and CALLed programs; the design choice is to be recorded in EXTENSIONS.md. Pages not yet read.
