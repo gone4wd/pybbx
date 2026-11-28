@@ -79,7 +79,7 @@ class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, Bui
         self.frames: List[Frame] = [Frame()]
         self.for_state: Dict[int, tuple] = {}
         self.prec = 2
-        self._set_precision(2)
+        self._set_precision(16)
         self.err_code = 0
         self.err_target: Optional[int] = None
         self.err_pc: Optional[int] = None

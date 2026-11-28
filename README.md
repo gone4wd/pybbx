@@ -24,7 +24,7 @@ also work with the standard Java tool, but I have not run them through it.
 | Area | Features |
 |---|---|
 | Program form | optional line numbers, labels (`NAME:`), `;` statement separator (`:` is not a separator; after a print item it introduces a mask, `PRINT X:"##0.00"`), `\` line continuation, `REM`, case-insensitive keywords |
-| Data | decimal numbers with `PRECISION n` (default 2), strings, `%` integer vars, arrays `DIM A[10]`, `M[3,4]`, `S$[5]` (indexes 0..n), fixed-length strings `DIM A$(20)`, substrings `A$(2,3)` for read and assignment |
+| Data | decimal numbers with `PRECISION n` (default 16, set by you; it is the number of decimal places kept), strings, `%` integer vars, arrays `DIM A[10]`, `M[3,4]`, `S$[5]` (indexes 0..n), fixed-length strings `DIM A$(20)`, substrings `A$(2,3)` for read and assignment |
 | Control | `IF..THEN..ELSE` (single line), `IF..THEN`/`ELSE`/`ENDIF` blocks, `FOR/NEXT/STEP`, `WHILE/WEND`, `REPEAT/UNTIL`, `SWITCH/CASE/CASE DEFAULT/BREAK/SWEND` (falls through without BREAK; bare `DEFAULT` accepted as an extension), `GOTO`, `GOSUB/RETURN`, `ON n GOTO/GOSUB`, `END`, `STOP` |
 | Functions | `DEF FNx(a,b)=expr` and multi-line `DEF FNx(..)` ... `RETURN v` ... `FNEND` (recursion works) |
 | Builtins | LEN STR NUM VAL* CHR TRIM* ASC UCS LCS PAD SUB POS HTA ATH BIN DEC INT IPT FPT ABS SGN SQR SIN COS TAN ATN LOG EXP RND ROUND MIN MAX MOD TAB ERRMES, plus `TIM`, `DAY`, `ERR` (*`TRIM` and `VAL` are extensions, not BBx functions) |

@@ -101,3 +101,6 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 - `READ`/`INPUT` from channel 0 reads the console, and `PRINT (0)` writes it. Other channel-0 behaviour (TCB, terminal modes) is not modelled.
 - A missing `IOL=` target is error 20 (the page says only "an error").
 - `ALL`, `IOL` and `IOLIST` are now reserved words and cannot be variable names.
+
+## PRECISION default
+- The default is 16, as you asked. The Numeric Precision page names no default, only that 16 digits are guaranteed. `PRECISION n` keeps n decimal places, so `10/3` prints `3.3333333333333333` until a program sets a smaller value.

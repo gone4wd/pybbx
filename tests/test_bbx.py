@@ -22,7 +22,8 @@ class Expressions(unittest.TestCase):
         self.assertEqual(out("PRINT -2^2\nPRINT 5 - -3"), "4\n8\n")
 
     def test_decimal_precision(self):
-        self.assertEqual(out("PRINT 0.1+0.2\nPRINT 10/3"), "0.3\n3.33\n")
+        self.assertEqual(out("PRINT 0.1+0.2\nPRINT 10/3"), "0.3\n3.3333333333333333\n")  # default PRECISION is 16
+        self.assertEqual(out("PRECISION 2\nPRINT 10/3"), "3.33\n")
         self.assertEqual(out("PRECISION 4\nPRINT 10/3"), "3.3333\n")
 
     def test_string_concat_and_compare(self):

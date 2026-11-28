@@ -26,7 +26,7 @@ The doc was read through a page summarizer, so a detail the summary left out may
 | 12 | `DIM A$(n)` | The page says `DIM A$(5,"*")` equals `LET A$="*****"`, and `DIM` does not make a simple string fixed-length | `DIM A$(n)` makes a fixed-length string (my design); the fill argument is not accepted | M |
 | 13 | `IF` | One-line form with `ELSE` and a closing `FI`/`ENDIF`; "ELSE pairs with the most recent THEN that has no ELSE"; the multi-line block form is a BBj feature | Block `IF` works (BBj behavior); **`FI` is now accepted**; nested one-line pairing is untested | partly |
 | 15 | `DEF FN` | Executing `FNEND` is error 24; `FNERR n` raises error n at the call; arguments are not dummy variables (the page's example says `FNA(4)` assigns 4 to `Z`) | **Mostly fixed.** Error 24 and `FNERR` done, argument count/type errors (45/26) are my numbers. **Kept as an extension (decided):** parameters are local to each call, which keeps recursion working but differs from the page (EXTENSIONS.md). Not enforced: DEF must start a line without a label, the multi-line restrictions (no `OPEN`, `CLOSE`, `CALL`...), `FNA%` names being unsupported | M |
-| 14 | `PRECISION` default | The page states no default and guarantees 16 digits | Default 2 (my choice, unverified) | M |
+| 14 | `PRECISION` default | The page states no default and guarantees 16 digits | **Default 16** (your decision; the page states no default) | done |
 
 ## 2. Syntax the grammar does not accept
 
