@@ -2,6 +2,7 @@
 
 import math
 import re
+import sys
 from decimal import Decimal, InvalidOperation, ROUND_DOWN, ROUND_HALF_UP
 from .errors import ERROR_MESSAGES, BBxError
 from .values import ZERO, ONE, TabMarker, fmt_num
@@ -40,6 +41,118 @@ class BuiltinsMixin:
         return Decimal(ord(s[0]))
 
     def fn_trim(self, a): return self._str(a[0]).strip()
+
+    def fn_fill(self, a):
+        """FILL(int{,string}): the string repeated to int bytes, spaces when omitted (FILL page).
+        A negative length and an empty string are errors here (45); the page is silent."""
+        n = self._int(a[0])
+        pat = self._str(a[1]) if len(a) > 1 else " "
+        if n < 0 or pat == "":
+            raise BBxError(45, "FILL needs a length >= 0 and a non-empty string")
+        return (pat * (n // len(pat) + 1))[:n]
+
+    def fn_swap(self, a):
+        """SWAP(str1{,str2}): bit 1 of str2's low three bits swaps adjacent bytes, bit 2 adjacent
+        words, bit 4 adjacent long words (SWAP page table). Omitted: the host's order, taken here
+        as a full 8-byte reverse on little-endian machines (option 7) and no change otherwise.
+        Bytes beyond the last whole block are left unchanged."""
+        data = self._str(a[0])
+        if len(a) > 1:
+            sel = self._str(a[1])
+            if len(sel) != 1:
+                raise BBxError(45, "SWAP option must be one byte")
+            opt = ord(sel) & 7
+        else:
+            opt = 7 if sys.byteorder == "little" else 0
+        block = 8 if opt & 4 else 4 if opt & 2 else 2 if opt & 1 else 1
+        out = list(data)
+        for base in range(0, len(data) - block + 1, block):
+            cur = list(range(block))
+            for bit, unit in ((4, 4), (2, 2), (1, 1)):
+                if opt & bit:
+                    groups = [cur[i:i + unit] for i in range(0, block, unit)]
+                    for i in range(0, len(groups) - 1, 2):
+                        groups[i], groups[i + 1] = groups[i + 1], groups[i]
+                    cur = [x for g in groups for x in g]
+            out[base:base + block] = [data[base + i] for i in cur]
+        return "".join(out)
+
+    def fn_pck(self, a):
+        """PCK(num,size): size 1..6 bytes of packed decimal. A positive number uses all 2*size
+        digits (the page packs 12345678 into 4 bytes); a negative one has a leading F nibble and
+        2*size-1 digits, so -2 compares above -1 and negatives above positives, as the page says.
+        The page does not give the byte layout; this one is mine (EXTENSIONS.md)."""
+        size = self._int(a[1])
+        if not 1 <= size <= 6:
+            raise BBxError(45, "PCK size must be 1..6")
+        n = self._int(a[0])
+        room = 2 * size - (1 if n < 0 else 0)
+        digits = f"{abs(n):d}".rjust(room, "0")[-room:]
+        nibbles = ("F" if n < 0 else "") + digits
+        return bytes.fromhex(nibbles).decode("latin-1")
+
+    def fn_upk(self, a):
+        raw = self._str(a[0])
+        try:
+            nibbles = raw.encode("latin-1").hex().upper()
+        except UnicodeEncodeError:
+            raise BBxError(45, "UPK needs a string made by PCK")
+        negative = nibbles[:1] == "F"
+        body = nibbles[1:] if negative else nibbles
+        if not raw or len(raw) > 6 or not body.isdigit():
+            raise BBxError(45, "UPK needs a string made by PCK")
+        return Decimal(-int(body) if negative else int(body))
+
+    def fn_ssort(self, a):
+        """SSORT(str,recsize): the records in ascending byte order. The key form
+        SSORT(str,size,keydesc,keylen) needs KGEN descriptors, which are not implemented."""
+        if len(a) != 2:
+            raise BBxError(45, "SSORT key descriptors are not supported")
+        data, size = self._str(a[0]), self._int(a[1])
+        if size < 1 or len(data) % size:
+            raise BBxError(45, "SSORT record size must divide the string length")
+        return "".join(sorted(data[i:i + size] for i in range(0, len(data), size)))
+
+    def fn_crc(self, a):
+        """CRC(a${,seed$}): 2-byte checksum; per byte XOR into the low byte, then eight right
+        shifts with $A001$ (CRC page). The 2 bytes are taken as big-endian here."""
+        seed = 0
+        if len(a) > 1:
+            sb = self._str(a[1])
+            if len(sb) != 2:
+                raise BBxError(45, "CRC seed must be 2 bytes")
+            seed = (ord(sb[0]) << 8 | ord(sb[1])) & 0xFFFF
+        for ch in self._str(a[0]):
+            seed ^= ord(ch) & 0xFF
+            for _ in range(8):
+                seed = (seed >> 1) ^ 0xA001 if seed & 1 else seed >> 1
+        return chr(seed >> 8) + chr(seed & 0xFF)
+
+    def fn_cvs(self, a):
+        """CVS(str,code): codes add up and run in ascending order (CVS page). Code 64 depends on
+        OPTS/SETOPTS, which are not implemented, so it changes nothing."""
+        text, code = self._str(a[0]), self._int(a[1])
+        if not 0 <= code <= 127:
+            raise BBxError(45, "CVS code must be 0..127")
+        if code & 1:
+            text = text.lstrip(" ")
+        if code & 2:
+            text = text.rstrip(" ")
+        if code & 4:
+            text = text.upper()
+        if code & 8:
+            text = text.lower()
+        if code & 16:
+            text = "".join(" " if ord(c) < 32 or ord(c) == 127 else c for c in text)
+        if code & 32:
+            text = re.sub(" {2,}", " ", text)
+        return text
+
+    def fn_argv(self, a):
+        n = self._int(a[0])
+        if not 0 <= n < len(self.argv):
+            raise BBxError(47, f"ARGV({n})")
+        return self.argv[n]
 
     def fn_ucs(self, a): return self._str(a[0]).upper()
 

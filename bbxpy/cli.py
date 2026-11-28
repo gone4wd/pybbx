@@ -21,12 +21,17 @@ def main(argv: Optional[list] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     show_tree = "--tree" in argv
     argv = [a for a in argv if a != "--tree"]
-    if len(argv) != 1:
-        print("usage: python bbx_interpreter.py [--tree] program.bbx", file=sys.stderr)
+    if not argv:
+        print("usage: python bbx_interpreter.py [--tree] program.bbx [- arg ...]", file=sys.stderr)
         return 2
+    user_args = argv[1:]
+    if user_args[:1] == ["-"]:  # ARGV page: user arguments follow a lone hyphen
+        user_args = user_args[1:]
+    argv = argv[:1]
     with open(argv[0], encoding="utf-8") as fh:
         source = fh.read()
     interp = Interpreter(base_dir=os.path.dirname(os.path.abspath(argv[0])))
+    interp.argv += user_args
     try:
         if show_tree:
             tree, parser = interp.parse(source)

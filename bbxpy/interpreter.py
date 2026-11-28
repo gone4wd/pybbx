@@ -34,6 +34,7 @@ class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, Bui
         self.console_col = 0
         self.rng = random.Random()
         self.sleep = time.sleep
+        self.argv = [os.path.abspath(sys.argv[0])]  # ARGV(0); user arguments follow
         self.released = False
         self.call_stack: List[str] = []
         self.default_prec = 16
@@ -63,6 +64,10 @@ class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, Bui
             "KEY": (self.fn_key, 1, 1), "KEYF": (self.fn_keyf, 1, 1),
             "KEYL": (self.fn_keyl, 1, 1), "KEYN": (self.fn_keyn, 1, 1),
             "KEYP": (self.fn_keyp, 1, 1),
+            "FILL": (self.fn_fill, 1, 2), "SWAP": (self.fn_swap, 1, 2),
+            "PCK": (self.fn_pck, 2, 2), "UPK": (self.fn_upk, 1, 1),
+            "SSORT": (self.fn_ssort, 2, 4), "CRC": (self.fn_crc, 1, 2),
+            "CVS": (self.fn_cvs, 2, 2), "ARGV": (self.fn_argv, 1, 1),
             "ERRMES": (self.fn_errmes, 1, 1),
             "TRIM": (self.fn_trim, 1, 1),  # extension, not BBx
         }

@@ -31,6 +31,8 @@ class ExpressionMixin:
         name = ctx.IDENT().getText().upper()
         if name == "ERR":
             return Decimal(self.err_code)
+        if name == "ARGC":
+            return Decimal(len(self.argv))
         if name == "TIM":
             now = datetime.datetime.now()
             return self._q(Decimal(str(now.hour + now.minute / 60 + now.second / 3600)))

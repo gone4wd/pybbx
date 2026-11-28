@@ -13,7 +13,7 @@ A BBx (BASIS Business BASIC) interpreter in Python, parsed with ANTLR. Repo: git
     pip install -r requirements.txt
     python bbx_interpreter.py examples/hello.bbx
     python bbx_interpreter.py --tree prog.bbx        # print the parse tree
-    python -m pytest -q tests                        # 229 tests at last run; all must pass
+    python -m pytest -q tests                        # 240 tests at last run; all must pass
 
 Delete stray `examples/*.dat` files before re-running examples (MKEYED fails if the file exists). `inventory/` is a small demo app with its own README.
 

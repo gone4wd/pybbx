@@ -124,3 +124,12 @@ Two BBj pages ([differences](https://documentation.basis.cloud/BASISHelp/WebHelp
 - Programs without line numbers (PRO/5 programs are numbered; labels are accepted either way).
 - Multi-line `IF ... THEN` / `ELSE` / `ENDIF` blocks. PRO/5 has the one-line `IF` with `ELSE` and `FI`.
 - PRO/5 limits not enforced here: numeric range ±1E±64, 32-character identifier length.
+
+## Functions added in task #22
+- `PCK` byte layout is mine: the page gives only the size, the 4-byte example, the discarded left digits, and that -2 compares above -1. A positive number is plain packed decimal (2 digits a byte); a negative number is an `F` nibble followed by 2*size-1 digits. Data packed by real PRO/5 will not unpack here. `UPK` of anything else is error 45.
+- `SWAP` with no second argument swaps as for option 7 on a little-endian host and does nothing on a big-endian host; the page says only "according to the architecture of the host".
+- `FILL` with a negative length or an empty string is error 45 (the page is silent).
+- `CRC` treats the 2-byte seed and result as big-endian; the page does not say which byte is which. The result matches CRC-16/ARC, so `CRC("123456789")` is `$BB3D$`.
+- `CVS` code 64 changes nothing, because `SETOPTS`/`OPTS` are not implemented. Nonprintable means a code below 32 or 127.
+- `SSORT` supports only `SSORT(str,recsize)`; the key-descriptor form (needs `KGEN`) is error 45. A string whose length is not a multiple of the record size is error 45.
+- `ARGV(0)` is the path of the interpreter script, not a PRO/5 executable. User arguments follow a lone `-` on the command line: `python bbx_interpreter.py prog.bbx - 1 "My Company"` gives `ARGC` 3. `ARGC` is a new variable name.
