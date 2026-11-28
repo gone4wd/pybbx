@@ -37,14 +37,14 @@ Delete stray `examples/*.dat` files before re-running examples (MKEYED fails if 
 - Keyed files are a SQLite stand-in, not the BBx format. Channel 0 is the console.
 
 ## BASIS BBx background and version
-**Target (decided by Phil, 2026-11-28): BBx PROGRESSION/4 compatibility.** This is the goal, but the code does not yet meet it. Everything built so far was checked against the current BASIS help pages, which describe PRO/5 and later (BBj). Those are newer than PROGRESSION/4. Known consequences:
-- The PRO/5 rev 1.05 read.me (June 1997) says PRO/5 raised math precision from 14 to 16 digits, so the default `PRECISION 16` and the 16-digit statement in the docs do not describe PROGRESSION/4.
-- Verbs and features read from current pages (SWITCH, WHILE/REPEAT, `DREAD`, `EXITTO`, `IOLIST`/`IOL=`, `%` integer variables, long names, `X[ALL]`, SQL, and so on) may not exist in PROGRESSION/4. Nobody has checked yet.
-- Do not assume a feature is in scope because a current page documents it. A version audit (task still to be created and approved by Phil) must tag each feature as PROGRESSION/4, PRO/5 or BBj before more is built.
-- Ask Phil which PROGRESSION/4 manual or page set is the reference; the online help may not cover it.
+**Target (decided by Phil, 2026-11-28): PRO/5, the character-mode interpreter. Not Visual PRO/5 (the GUI product) and not BBj.** PROGRESSION/4 was the first choice, but no PROGRESSION/4 documentation is available, so PRO/5 is the reference instead. This matches the pages already used, which describe PRO/5.
+- In scope: PRO/5 verbs, functions and behaviour as the BASIS help pages describe them. Default `PRECISION 16` stands (the PRO/5 rev 1.05 read.me gives 16 digits).
+- Out of scope: Visual PRO/5 GUI features (windows, controls, menus, resources, `WININFO()`, `MENUINFO()`, `RES*()`, `CLIP*()` and similar), and BBj-only features (classes, objects, `BBjAPI()`, Java interop).
+- When a page documents both a PRO/5 and a BBj form of a verb (BBj pages sit under `commands/bbj-commands/`), follow the PRO/5 form.
+- Where a PRO/5 page is unreachable or unclear, record the gap in `GAPS.md` or `EXTENSIONS.md` rather than falling back on BBj behaviour.
 
 What the project is built from:
-- The help site is documentation.basis.cloud (BASISHelp). It documents two runtimes side by side. Pages under `commands/` are the traditional **PRO/5** verbs (e.g. `commands/call_verb.htm`); BBj-specific variants sit under `commands/bbj-commands/` (e.g. `run_verb_bbj.htm`). Every page fetched so far was a `commands/` (PRO/5) page, apart from a failed look at the BBj RELEASE page. So the working target is PRO/5-style behaviour, with BBj-only features (classes, `BBjAPI()`, GUI, Java interop) out of scope.
+- The help site is documentation.basis.cloud (BASISHelp). It documents two runtimes side by side. Pages under `commands/` are the traditional **PRO/5** verbs (e.g. `commands/call_verb.htm`); BBj-specific variants sit under `commands/bbj-commands/` (e.g. `run_verb_bbj.htm`). Every page fetched so far was a `commands/` (PRO/5) page, apart from a failed look at the BBj RELEASE page. This matches the PRO/5 target above.
 - Pages read so far include: SWITCH, WHILE, REPEAT, ON, GOSUB, RESTORE, EXITTO, DEF/FNEND/FNERR, READ/INPUT/IOLIST, KEY functions, bitwise AND/IOR/XOR/NOT, Integer Variables and Arrays, Numeric Precision, Error Trapping Rules, CALL, ENTER, EXIT, RUN, RESET, WAIT. `GAPS.md` has the page-by-page verification table.
 - Several PRO/5 pages were blocked by the fetch allowlist until found through WebSearch (RUN, RESET, WAIT worked that way); the RELEASE base page never loaded.
 
