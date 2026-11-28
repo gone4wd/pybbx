@@ -38,8 +38,13 @@ class StatementMixin:
         return lv.IDENT().getText().upper()
 
     def visitInputStmt(self, ctx):
-        if ctx.STRING() is not None:
-            self._write_console(unquote(ctx.STRING().getText()))
+        for prompt in ctx.inputPrompt():
+            if prompt.STRING() is not None:
+                self._write_console(unquote(prompt.STRING().getText()))
+            elif prompt.mnemonic() is not None:
+                self._write_console(self._mnemonic_text(prompt.mnemonic()))
+            else:
+                self._write_console(self._at_text(prompt.atPos(), self.console_col))
 
         def read_line():
             self.out.flush() if hasattr(self.out, "flush") else None
@@ -62,18 +67,35 @@ class StatementMixin:
                 self.strlen[name] = tpl.total
                 self.globals[name] = " " * tpl.total
             elif isinstance(item, P.DimArrayContext):
-                dims = tuple(self._int(self.visit(e)) for e in item.exprList().expr())
-                if any(d < 0 for d in dims):
-                    raise BBxError(45, "negative dimension")
-                self.arrays[name] = BBxArray(dims, self._is_str(name))
-            else:  # DIM A$(n): fixed-length string
+                bounds = []
+                for r in item.dimRange():
+                    if r.expr(1) is not None:
+                        bounds.append((self._int(self.visit(r.expr(0))), self._int(self.visit(r.expr(1)))))
+                    else:
+                        bounds.append((0, self._int(self.visit(r.expr(0)))))
+                init = None
+                if self._is_str(name) and len(item.expr()) > 0:
+                    # S$[...](len{,fill}): each element starts as a string of len fill characters
+                    length = self._int(self.visit(item.expr(0)))
+                    fill = self._str(self.visit(item.expr(1)))[:1] if len(item.expr()) > 1 else " "
+                    if length < 0:
+                        raise BBxError(45, "negative string length")
+                    init = (fill or " ") * length
+                self.arrays[name] = BBxArray(tuple(bounds), self._is_str(name), init)
+            else:  # DIM A$(n{,fill}): simple string; DIM A(n): numeric array (parentheses accepted, DIM page)
+                n = self._int(self.visit(item.expr(0)))
                 if not self._is_str(name):
-                    raise BBxError(45, "DIM X(n) is only for strings; use DIM X[n] for arrays")
-                n = self._int(self.visit(item.expr()))
+                    if len(item.expr()) > 1:
+                        raise BBxError(45, "a numeric array takes only a size")
+                    self.arrays[name] = BBxArray(((0, n),), False)
+                    continue
                 if n < 0:
                     raise BBxError(45, "negative string length")
+                fill = " "
+                if len(item.expr()) > 1:
+                    fill = self._str(self.visit(item.expr(1)))[:1] or " "
                 self.strlen[name] = n
-                self.globals[name] = " " * n
+                self.globals[name] = fill * n
 
     def visitDataStmt(self, ctx):
         pass

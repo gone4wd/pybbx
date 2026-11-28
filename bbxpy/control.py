@@ -39,7 +39,6 @@ class ControlMixin:
         pass
 
     def visitForStmt(self, ctx):
-        s = self.stmts[self.pc]
         name = ctx.IDENT().getText().upper()
         start = self._num(self.visit(ctx.expr(0)))
         limit = self._num(self.visit(ctx.expr(1)))

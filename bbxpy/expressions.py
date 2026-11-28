@@ -48,6 +48,12 @@ class ExpressionMixin:
         idx = tuple(self._int(self.visit(e)) for e in ctx.exprList().expr())
         return arr.get(idx)
 
+    def visitHexLit(self, ctx):
+        digits = ctx.HEXSTRING().getText()[1:-1]
+        if len(digits) % 2:
+            raise BBxError(45, "a hex string needs an even number of digits")
+        return bytes.fromhex(digits).decode("latin-1")
+
     def visitPowExpr(self, ctx):
         a = self._num(self.visit(ctx.expr(0)))
         b = self._num(self.visit(ctx.expr(1)))
@@ -111,6 +117,9 @@ class ExpressionMixin:
     def visitCallOrSubstr(self, ctx):
         name = ctx.IDENT().getText().upper()
         args_ctx = ctx.exprList().expr() if ctx.exprList() is not None else []
+
+        if not self._is_str(name) and name in self.arrays:  # A(1) for A[1] (accepted for porting)
+            return self.arrays[name].get(tuple(self._int(self.visit(e)) for e in args_ctx))
 
         if self._is_str(name):  # substring read: A$(start[,len])
             if name in self.arrays:

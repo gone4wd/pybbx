@@ -31,6 +31,25 @@ class OutputMixin:
         else:
             ch.col += len(text)
 
+    def _mnemonic_text(self, ctx) -> str:
+        """Text for a mnemonic. Parameters are evaluated; only the plain ones below have output."""
+        if ctx.exprList() is not None:
+            for e in ctx.exprList().expr():
+                self.visit(e)
+        return self.MNEMONICS.get(ctx.MNEMONIC().getText()[1:-1].upper(), "")
+
+    def _at_text(self, ctx, current_col: int) -> str:
+        """@(col) pads to a column on the current line. @(col,row) moves the cursor with an
+        ANSI escape when the console is a terminal and does nothing otherwise."""
+        col = self._int(self.visit(ctx.expr(0)))
+        if ctx.expr(1) is None:
+            return " " * (col - current_col) if col > current_col else ""
+        row = self._int(self.visit(ctx.expr(1)))
+        isatty = getattr(self.out, "isatty", None)
+        if isatty is not None and isatty():
+            return f"\x1b[{row + 1};{col + 1}H"
+        return ""
+
     def _item_value(self, item):
         """Value of one output item; `expr:mask` applies a STR() mask (WRITE page)."""
         val = self.visit(item.expr(0))
@@ -46,9 +65,11 @@ class OutputMixin:
             for child in plist.getChildren():
                 if isinstance(child, P.PrintItemContext):
                     newline = True
-                    if child.MNEMONIC() is not None:
-                        key = child.MNEMONIC().getText()[1:-1].upper()
-                        write(self.MNEMONICS.get(key, ""))
+                    if child.mnemonic() is not None:
+                        write(self._mnemonic_text(child.mnemonic()))
+                        continue
+                    if child.atPos() is not None:
+                        write(self._at_text(child.atPos(), get_col()))
                         continue
                     val = self._item_value(child)
                     if isinstance(val, TabMarker):

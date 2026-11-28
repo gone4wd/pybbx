@@ -34,19 +34,19 @@ The doc was read through a page summarizer, so a detail the summary left out may
 | 1 | ~~`FI` as a synonym for `ENDIF`~~ **done** | IF page | done |
 | 2 | ~~`?` as an alias for `PRINT`~~ **done** | PRINT page | done |
 | 3 | ~~`""` inside a string for a literal quote~~ **done** | Strings page | done |
-| 4 | Hex string constants `$50524F2F35$` and `$$` | Strings page | M |
-| 5 | Mnemonics with parameters, such as `'BOX'(10,12,4,4)` or `'FONT'("pica")`, and names of 2 to 16 characters with digits and underscores | Strings page; my lexer takes only letters | M |
-| 6 | `@(x,y)` and `@(x)` cursor positioning in output and input lists | WRITE and INPUT pages | M |
-| 7 | Numeric constants with exponents (`3.14E-2`) and a leading `+`/`-` or `.` | Numeric constants page; my lexer lacks the exponent | M |
-| 8 | Array bounds `DIM B[-5:20,100]`, at most three dimensions, string arrays `DIM A$[10:20](10,"*")` | DIM page; mine takes only upper bounds and does not limit dimensions | M |
-| 9 | `DIM` fill argument: `DIM A$(9,"A")` | DIM page | L |
+| 4 | ~~Hex string constants `$50524F2F35$` and `$$`~~ **done** | Strings page | done |
+| 5 | ~~Mnemonics with parameters, such as `'BOX'(10,12,4,4)` or `'FONT'("pica")`, and names of 2 to 16 characters with digits and underscores~~ **done** | Strings page; my lexer takes only letters | done |
+| 6 | ~~`@(x,y)` and `@(x)` cursor positioning in output and input lists~~ **done** | WRITE and INPUT pages | done |
+| 7 | ~~Numeric constants with exponents (`3.14E-2`) and a leading `+`/`-` or `.`~~ **done** | Numeric constants page; my lexer lacks the exponent | done |
+| 8 | ~~Array bounds `DIM B[-5:20,100]`, at most three dimensions, string arrays `DIM A$[10:20](10,"*")`~~ **done** | DIM page; mine takes only upper bounds and does not limit dimensions | done |
+| 9 | ~~`DIM` fill argument: `DIM A$(9,"A")`~~ **done** | DIM page | done |
 | 10 | ~~Output items with masks: `PRINT X:"$##,###.00"` and `string:mask`~~ **done** (this made `:` a mask introducer, so `:` no longer separates statements) | WRITE page | done |
 | 11 | `array[ALL]` and `*` (null field) as output or input items | WRITE and READ pages | M |
 | 12 | `IOLIST` and `IOL=` | READ and WRITE pages | M |
 | 13 | Channel options other than ERR/END/DOM/KEY/MODE: `KNUM=`, `IND=`, `DIR=`, `TIM=`, `SIZ=`, `LEN=`, `TBL=` | READ and WRITE pages | M |
 | 14 | `INPUT` with `@()` and mnemonics in the prompt, `INPUT (ch)@(5,20),'CE',"NAME:"` and verify options after a variable (`N$:("FRED"=2100)`) | READ page examples | M |
 | 15 | Integer variables (`%` suffix semantics: 32-bit, no overflow check) | Numeric precision page. My lexer allows the `%` suffix, but values are decimals | L |
-| 16 | Parentheses instead of brackets for arrays (`A(1)`), which PRO/5 converts | Numeric constants page | L |
+| 16 | ~~Parentheses instead of brackets for arrays (`A(1)`), which PRO/5 converts~~ **done** | Numeric constants page | done |
 
 ## 3. Verbs on the documentation list that are not implemented
 
@@ -94,7 +94,7 @@ These areas exist in the interpreter but I did not read their pages: `SWITCH`/`C
 ## 6. Suggested order
 
 1. ~~Fix what changes everyday results~~ done: `FOR`/`NEXT` at-least-once, `WRITE` linefeeds, item masks, `FI`, `?`, the `""` quote escape. Left open: the `PRINT` leading space and the empty-`PRINT` linefeed, where the pages conflict.
-2. Make the grammar accept documented spellings: `?`, hex strings, exponents, bounds in `DIM`, `@()` positioning, parameterized mnemonics.
+2. ~~Make the grammar accept documented spellings~~ done: hex strings, exponents, `DIM` bounds and fill, `@()` positioning, parameterized mnemonics, parentheses for numeric arrays. Still open from section 2: `array[ALL]` and `*` items (11), `IOLIST`/`IOL=` (12), channel options (13), `INPUT` verify options and channel 0 as the console (14), integer variables (15).
 3. Error handling: function-level `ERR=`, `SETERR` save/reset/restore with `RETRY`, error 47 for substrings.
 4. Replace the bitwise `AND`/`OR` operators with logical ones and add `AND()`, `IOR()`, `XOR()`, `NOT()`.
 5. Then the file features (see the keyed-file plan): `KNUM=`, `IND=`, `DIR=`, `EXTRACT`, `FIND`, `KEY()` functions.

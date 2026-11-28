@@ -17,7 +17,7 @@ statement
     | op=(PRINT | WRITE) printList?                              # printStmt
     | op=(PRINT | WRITE) ioOpts printList?                       # printFileStmt
     | op=(PRINT | WRITE) RECORD ioOpts expr                      # writeRecordStmt
-    | INPUT (STRING COMMA)? lvalueList                           # inputStmt
+    | INPUT (inputPrompt COMMA)* lvalueList                      # inputStmt
     | INPUT ioOpts lvalueList                                    # inputFileStmt
     | IF expr THEN statementList (ELSE statementList)? FI?        # ifInlineStmt
     | IF expr THEN                                               # ifBlockStmt
@@ -70,7 +70,13 @@ exprList   : expr (COMMA expr)* ;
 
 // Items are separated by ','. A trailing ',' suppresses the newline (unverified against BBx).
 printList  : printItem (COMMA printItem?)* ;
-printItem  : expr (COLON expr)? | MNEMONIC ;   // expr:mask applies a STR() mask
+printItem  : expr (COLON expr)?               // expr:mask applies a STR() mask
+           | mnemonic
+           | atPos
+           ;
+mnemonic   : MNEMONIC (LPAREN exprList RPAREN)? ;   // 'CS' or 'BOX'(10,12,4,4)
+atPos      : AT LPAREN expr (COMMA expr)? RPAREN ;  // @(col) or @(col,row)
+inputPrompt : STRING | mnemonic | atPos ;
 
 // (channel [, OPTION=value]*)
 ioOpts     : LPAREN expr (COMMA ioOpt)* RPAREN ;
@@ -84,9 +90,12 @@ lvalue
     ;
 lvalueList : lvalue (COMMA lvalue)* ;
 
+dimRange   : expr (COLON expr)? ;
+
 dimItem
-    : IDENT LBRACK exprList RBRACK                # dimArray
-    | IDENT LPAREN expr RPAREN                    # dimString
+    : IDENT LBRACK dimRange (COMMA dimRange)* RBRACK
+        (LPAREN expr (COMMA expr)? RPAREN)?       # dimArray      // A[5], B[-5:20,100], S$[10:20](10,"*")
+    | IDENT LPAREN expr (COMMA expr)? RPAREN      # dimString     // A$(9) or A$(9,"*")
     | IDENT COLON expr                            # dimTemplate   // template string, literal or expression
     ;
 
@@ -103,6 +112,7 @@ expr
 primary
     : NUMBER                                                  # numberLit
     | STRING                                                  # stringLit
+    | HEXSTRING                                               # hexLit
     | IDENT LPAREN expr COLON expr RPAREN                     # maskCall
     | FNNAME (LPAREN exprList? RPAREN)?                       # userFnCall
     | IDENT LPAREN exprList? RPAREN                           # callOrSubstr

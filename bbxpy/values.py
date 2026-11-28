@@ -22,23 +22,31 @@ class TabMarker:
 
 
 class BBxArray:
-    """Array with indexes 0..n in each dimension."""
+    """Array with a (low, high) bound per dimension; at most three dimensions (DIM page)."""
 
-    def __init__(self, dims: tuple, is_string: bool):
-        self.dims = dims
+    MAX_DIMS = 3
+
+    def __init__(self, bounds: tuple, is_string: bool, init=None):
+        if not 1 <= len(bounds) <= self.MAX_DIMS:
+            raise BBxError(45, "an array has one to three dimensions")
+        for lo, hi in bounds:
+            if hi < lo:
+                raise BBxError(45, f"bad array bounds {lo}:{hi}")
+        self.bounds = bounds
         self.is_string = is_string
+        self.init = init if init is not None else ("" if is_string else ZERO)
         self.data: Dict[tuple, Any] = {}
 
     def _check(self, idx: tuple):
-        if len(idx) != len(self.dims):
+        if len(idx) != len(self.bounds):
             raise BBxError(41, "wrong number of subscripts")
-        for i, n in zip(idx, self.dims):
-            if i < 0 or i > n:
-                raise BBxError(41, f"index {i} outside 0..{n}")
+        for i, (lo, hi) in zip(idx, self.bounds):
+            if i < lo or i > hi:
+                raise BBxError(41, f"index {i} outside {lo}:{hi}")
 
     def get(self, idx: tuple):
         self._check(idx)
-        return self.data.get(idx, "" if self.is_string else ZERO)
+        return self.data.get(idx, self.init)
 
     def set(self, idx: tuple, value):
         self._check(idx)

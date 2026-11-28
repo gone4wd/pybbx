@@ -4,7 +4,7 @@ This file lists everything in the interpreter that is **not** documented BBx/BBj
 
 **Rule for maintainers:** any feature, syntax or behavior that is not in the BASIS documentation (documentation.basis.cloud) gets an entry here in the same change that adds it. When a step removes or replaces one, update its status below instead of deleting the row.
 
-Last updated after the everyday-results fixes (GAPS.md step 1). Source of truth for "documented": the BASIS help pages checked on 2026-11-28.
+Last updated after the grammar-spellings change (GAPS.md step 2). Source of truth for "documented": the BASIS help pages checked on 2026-11-28.
 
 Status values: **keep** (deliberate extension), **remove** (planned removal), **replace** (wrong behavior that will be changed to match the docs), **unverified** (might be correct; not confirmed).
 
@@ -66,3 +66,8 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 | C23 | `PRINT` with no list prints a linefeed | The WRITE page says an empty output list produces no linefeed. Not changed |
 | C24 | `WRITE` ends every field with a linefeed, including the last | From the WRITE page; to a serial file this means one field per line |
 | C25 | `FI` after an inline `IF` ends its scope; a standalone `FI` is the same as `ENDIF` | IF page; the page shows only the inline form |
+| C26 | `@(col,row)` emits an ANSI cursor-move escape on a terminal and nothing otherwise; `@(col)` pads with spaces to that column | The WRITE page defines only the coordinates; the terminal behavior is mine |
+| C27 | Mnemonics other than `'CS'`, `'LF'`, `'CR'`, `'BEEP'` produce no output; their parameters are evaluated and ignored | Device-specific per the Strings page |
+| C28 | `INPUT` accepts leading prompt items (string, mnemonic, `@()`) before the variables, on the console only | READ page example `INPUT (0,ERR=1000)@(5,20),'CE',"ENTER NAME:"`; channel 0 as the console is not supported |
+| C29 | String array elements created with `(len,fill)` are plain strings, not fixed-length | DIM page says elements are "initialized like a simple string" |
+| C30 | Lexer allows 1-character mnemonic names and any length | Strings page says 2 to 16 |

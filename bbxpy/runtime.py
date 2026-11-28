@@ -166,8 +166,13 @@ class RuntimeMixin:
             arr.set(idx, value)
         elif isinstance(lv, P.FieldLvalueContext):
             self._set_field(lv.FIELDREF().getText(), value)
-        else:  # substring assignment A$(start[,len]) = value
+        else:  # substring assignment A$(start[,len]) = value, or numeric A(i) = value
             name = lv.IDENT().getText().upper()
+            if not self._is_str(name) and name in self.arrays:
+                if not isinstance(value, Decimal):
+                    raise BBxError(26, f"{name} needs a number")
+                self.arrays[name].set(tuple(self._int(self.visit(e)) for e in lv.expr()), value)
+                return
             if not self._is_str(name):
                 raise BBxError(26, "substring needs a string variable")
             value = self._str(value)

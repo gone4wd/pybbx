@@ -73,9 +73,11 @@ SEMI    : ';';
 COLON   : ':';
 
 // ---- Literals / names ----
-NUMBER   : DIGIT+ ('.' DIGIT*)? | '.' DIGIT+ ;
+NUMBER   : (DIGIT+ ('.' DIGIT*)? | '.' DIGIT+) ([E] [+-]? DIGIT+)? ;
 STRING   : '"' ( ~["\r\n] | '""' )* '"' ;
-MNEMONIC : '\'' [A-Z]+ '\'' ;
+MNEMONIC : '\'' [A-Z0-9_]+ '\'' ;
+HEXSTRING : '$' ([0-9A-F])* '$' ;       // $50524F2F35$ : two hex digits per character
+AT       : '@' ;
 FIELDREF : [A-Z] [A-Z0-9_]* '.' [A-Z] [A-Z0-9_]* [$%]? ;   // template field: REC.NAME$ or REC.AMOUNT
 FNNAME   : 'FN' [A-Z0-9_]* [$%]? ;          // user-defined function name (FNxxx)
 IDENT    : [A-Z] [A-Z0-9_]* [$%]? ;

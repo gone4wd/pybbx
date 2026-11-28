@@ -76,7 +76,7 @@ class FileMixin:
             c = self._channel(ch)
             if c.kind == "keyed":
                 plist = ctx.printList()
-                items = [i for i in plist.printItem() if i.MNEMONIC() is None] if plist else []
+                items = [i for i in plist.printItem() if i.mnemonic() is None and i.atPos() is None] if plist else []
                 values = [self._item_value(i) for i in items]
                 c.records[self._key(opts, c)] = values
                 return

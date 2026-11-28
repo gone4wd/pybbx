@@ -97,6 +97,7 @@ Still open (step 4): test-by-test page citations for the older tests, error numb
 |---|---|---|
 | Operator precedence, `AND`/`OR`, `!`, `PRECISION` range | Page (`!` return values: partly) | test_step2 |
 | `PRINT RECORD`, `;` separator, `SWITCH`/`CASE DEFAULT` | Page | test_step1 |
+| Hex strings, exponents, `DIM` bounds and fill, `@()`, mnemonic parameters, `A(i)` arrays | Page | test_step6 |
 | `FOR`/`NEXT` always runs once, `WRITE` linefeed per field, `num:mask` output items, `FI`, `""` quote escape, `?` | Page (`PRINT` leading space and empty `PRINT`: conflicting pages, not done) | test_step5 |
 | `DIM A$:B$` string templates | Page | test_step1, test_templates |
 | `END=`/`DOM=`/`ERR=` order, errors 2, 11, 12 | Page | test_step1 |

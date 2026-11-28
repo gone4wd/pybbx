@@ -293,6 +293,21 @@ class BBxParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by BBxParser#mnemonic.
+    def visitMnemonic(self, ctx:BBxParser.MnemonicContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#atPos.
+    def visitAtPos(self, ctx:BBxParser.AtPosContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#inputPrompt.
+    def visitInputPrompt(self, ctx:BBxParser.InputPromptContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by BBxParser#ioOpts.
     def visitIoOpts(self, ctx:BBxParser.IoOptsContext):
         return self.visitChildren(ctx)
@@ -325,6 +340,11 @@ class BBxParserVisitor(ParseTreeVisitor):
 
     # Visit a parse tree produced by BBxParser#lvalueList.
     def visitLvalueList(self, ctx:BBxParser.LvalueListContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#dimRange.
+    def visitDimRange(self, ctx:BBxParser.DimRangeContext):
         return self.visitChildren(ctx)
 
 
@@ -385,6 +405,11 @@ class BBxParserVisitor(ParseTreeVisitor):
 
     # Visit a parse tree produced by BBxParser#stringLit.
     def visitStringLit(self, ctx:BBxParser.StringLitContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by BBxParser#hexLit.
+    def visitHexLit(self, ctx:BBxParser.HexLitContext):
         return self.visitChildren(ctx)
 
 
