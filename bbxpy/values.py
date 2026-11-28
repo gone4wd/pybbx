@@ -39,10 +39,10 @@ class BBxArray:
 
     def _check(self, idx: tuple):
         if len(idx) != len(self.bounds):
-            raise BBxError(41, "wrong number of subscripts")
+            raise BBxError(47, "wrong number of subscripts")
         for i, (lo, hi) in zip(idx, self.bounds):
             if i < lo or i > hi:
-                raise BBxError(41, f"index {i} outside {lo}:{hi}")
+                raise BBxError(47, f"index {i} outside {lo}:{hi}")
 
     def get(self, idx: tuple):
         self._check(idx)

@@ -129,7 +129,8 @@ class StatementMixin:
 
     def visitRetryStmt(self, ctx):
         if self.err_pc is None:
-            raise BBxError(47, "RETRY without a trapped error")
+            raise BBxError(49, "RETRY without a trapped error")
+        self.err_target = self.seterr_saved  # RETRY restores the SETERR saved when the branch was taken
         self._jump(self.err_pc)
 
     def visitPrecisionStmt(self, ctx):

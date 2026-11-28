@@ -15,13 +15,13 @@ ERROR_MESSAGES = {
     21: "Unknown function",
     26: "STRING/NUMBER MISMATCH",   # text shown on the BASIS NUM() page
     40: "Division by zero",
-    41: "Subscript out of range",
     42: "Array not dimensioned",
     43: "Mask error",
     44: "Function not defined",
     45: "Invalid argument",
     46: "Out of DATA",
-    47: "Statement not valid here",
+    47: "Substring or subscript out of range",
+    49: "Statement not valid here",
     152: "Unsupported MODE option",
     48: "Template or field not defined",
 }
@@ -29,6 +29,10 @@ ERROR_MESSAGES = {
 
 class BBxSyntaxError(Exception):
     """Raised when the program cannot be parsed or its blocks do not match."""
+
+
+class BranchTaken(Exception):
+    """An error branch (ERR=) was taken inside an expression: abandon the rest of the statement."""
 
 
 class BBxError(Exception):

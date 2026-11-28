@@ -2,7 +2,7 @@
 
 import datetime
 from decimal import Decimal, InvalidOperation
-from .errors import BBxError
+from .errors import BBxError, BranchTaken
 from .values import ZERO, ONE, unquote
 from .program import Frame, Func
 from .masks import format_mask, format_string_mask
@@ -116,7 +116,17 @@ class ExpressionMixin:
 
     def visitCallOrSubstr(self, ctx):
         name = ctx.IDENT().getText().upper()
-        args_ctx = ctx.exprList().expr() if ctx.exprList() is not None else []
+        args_ctx = list(ctx.exprList().expr()) if ctx.exprList() is not None else []
+
+        # Function-level ERR=label: a trailing "ERR=label" argument (Error Trapping Rules)
+        err_label = None
+        if len(args_ctx) > 1 and args_ctx[-1].getText().upper().startswith("ERR=") and name in self.builtins:
+            err_label = args_ctx.pop().getText()[4:]
+            try:
+                return self._call_builtin(name, args_ctx)
+            except BBxError as exc:
+                self._branch_on_error(exc.code, self._resolve_label_text(err_label))
+                raise BranchTaken()
 
         if not self._is_str(name) and name in self.arrays:  # A(1) for A[1] (accepted for porting)
             return self.arrays[name].get(tuple(self._int(self.visit(e)) for e in args_ctx))
@@ -128,15 +138,31 @@ class ExpressionMixin:
                 raise BBxError(45, "substring takes (start[,length])")
             s = self._get_var(name)
             start = self._int(self.visit(args_ctx[0]))
-            if start < 1:
-                raise BBxError(41, "substring start must be >= 1")
-            if len(args_ctx) == 2:
-                length = self._int(self.visit(args_ctx[1]))
-                if length < 0:
-                    raise BBxError(41, "negative substring length")
-                return s[start - 1: start - 1 + length]
-            return s[start - 1:]
+            length = self._int(self.visit(args_ctx[1])) if len(args_ctx) == 2 else None
+            return s[self._substring_range(start, length, len(s))]
 
+        return self._call_builtin(name, args_ctx)
+
+    @staticmethod
+    def _substring_range(start: int, length, n: int) -> slice:
+        """Substring rules (Substrings page): start 0 or negative and length < 0 are error 47;
+        a zero length yields "" for any start up to N+1; otherwise the whole range must lie
+        inside the string."""
+        if length is not None and length < 0:
+            raise BBxError(47, "negative substring length")
+        if length == 0:
+            if not 0 <= start <= n + 1:
+                raise BBxError(47, "substring start out of range")
+            return slice(0, 0)
+        if start < 1 or start > n + 1 and length is None or start > n:
+            raise BBxError(47, "substring start out of range")
+        if length is None:
+            return slice(start - 1, None)
+        if start - 1 + length > n:
+            raise BBxError(47, "substring extends past end of string")
+        return slice(start - 1, start - 1 + length)
+
+    def _call_builtin(self, name, args_ctx):
         entry = self.builtins.get(name)
         if entry is None:
             raise BBxError(21, name)

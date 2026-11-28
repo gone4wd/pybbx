@@ -26,20 +26,15 @@ class FileMixin:
         return ch, opts
 
     def _guarded(self, opts: dict, action):
+        """Run an I/O action with the statement-level options. Priority (Error Trapping Rules):
+        END= (error 2), DOM= (error 11), then ERR=; anything else goes on to SETERR."""
         try:
             return action()
         except BBxError as exc:
-            if exc.code == 2 and "END" in opts:
-                self._jump(self._resolve_label_text(opts["END"]))
-                return None
-            if exc.code == 11 and "DOM" in opts:
-                self.err_code = exc.code
-                self._jump(self._resolve_label_text(opts["DOM"]))
-                return None
-            if "ERR" in opts:
-                self.err_code = exc.code
-                self._jump(self._resolve_label_text(opts["ERR"]))
-                return None
+            for key, applies in (("END", exc.code == 2), ("DOM", exc.code == 11), ("ERR", True)):
+                if applies and key in opts:
+                    self._branch_on_error(exc.code, self._resolve_label_text(opts[key]))
+                    return None
             raise
 
     def _channel(self, ch: int) -> Channel:

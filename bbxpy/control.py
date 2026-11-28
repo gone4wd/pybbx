@@ -54,7 +54,7 @@ class ControlMixin:
         for_idx = s.start_idx
         name = self.stmts[for_idx].ctx.IDENT().getText().upper()
         if for_idx not in self.for_state:
-            raise BBxError(47, "NEXT reached without its FOR being executed")
+            raise BBxError(49, "NEXT reached without its FOR being executed")
         limit, step = self.for_state[for_idx]
         cur = self._get_var(name) + step
         self._set_var(name, cur)
@@ -115,7 +115,7 @@ class ControlMixin:
         frame = self.frames[-1]
         if ctx.expr() is not None:
             if not frame.is_func:
-                raise BBxError(47, "RETURN with a value is only valid inside a function")
+                raise BBxError(49, "RETURN with a value is only valid inside a function")
             frame.retval = self.visit(ctx.expr())
             frame.returned = True
         elif frame.gosub:
@@ -123,7 +123,7 @@ class ControlMixin:
         elif frame.is_func:
             frame.returned = True
         else:
-            raise BBxError(47, "RETURN without GOSUB")
+            raise BBxError(49, "RETURN without GOSUB")
 
     def visitOnStmt(self, ctx):
         n = self._int(self.visit(ctx.expr()))
@@ -142,7 +142,7 @@ class ControlMixin:
     def visitFnendStmt(self, ctx):
         frame = self.frames[-1]
         if not frame.is_func:
-            raise BBxError(47, "FNEND reached outside a function")
+            raise BBxError(49, "FNEND reached outside a function")
         frame.returned = True
 
     def visitEndStmt(self, ctx):

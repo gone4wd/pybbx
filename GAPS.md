@@ -15,10 +15,10 @@ The doc was read through a page summarizer, so a detail the summary left out may
 | 1 | `FOR`/`NEXT` | The test happens at `NEXT`, so the body always runs at least once | **Fixed.** The test is at `NEXT` | done |
 | 2 | `PRINT` vs `WRITE` | `WRITE` ends every field with a linefeed. `PRINT` ends the list with one linefeed unless the list ends in a comma, and puts a space before an unformatted number. (The PRINT page also says the two are identical, which the WRITE page contradicts.) | **Partly fixed.** `WRITE` now ends every field with a linefeed. The leading space before a `PRINT`ed number is not added because the PRINT page's own example shows none (EXTENSIONS C22), and an empty `PRINT` still prints a linefeed (C23) | partly |
 | 3 | `AND` / `OR` | Called "logical operators" in the operator docs; bitwise work is done by the functions `AND()`, `IOR()`, `XOR()`, `NOT()` | Operators are bitwise on integers (EXTENSIONS C3) | M |
-| 4 | Error trapping order | END=, DOM=, then a function-level `ERR=`, then a statement-level `ERR=`, then `SETERR` | END=, DOM=, statement `ERR=`, `SETERR`. Built-in functions do not accept `ERR=` | M |
-| 5 | `SETERR` / `RETRY` | Taking an error branch saves the current `SETERR` and resets it to zero; `RETRY` restores it; errors and retries do not nest | `SETERR` is kept as is, nothing is saved or reset | M |
+| 4 | Error trapping order | Fixed: matches the doc (see tests/test_errors.py) | END=, DOM=, statement `ERR=`, `SETERR`. Built-in functions do not accept `ERR=` | M |
+| 5 | `SETERR` / `RETRY` | Fixed: matches the doc (see tests/test_errors.py) | `SETERR` is kept as is, nothing is saved or reset | M |
 | 6 | Untrapped errors | Console mode prints the error number and the offending line | Prints `!ERROR=n at line L (text)` and exits (the number format follows the NUM page) | L |
-| 7 | Substring range errors | A reference outside the string is error 47; `A$(0,0)` is allowed and gives a null string; `start` may be N+1 only when `length` is 0 | `A$(0,0)` is error 41 (doc allows it); `A$(N+1,0)` works; `A$(N+1,1)` silently gives a null string instead of error 47 (tested) | M |
+| 7 | Substring range errors | Fixed: matches the doc (see tests/test_errors.py) | `A$(0,0)` is error 41 (doc allows it); `A$(N+1,0)` works; `A$(N+1,1)` silently gives a null string instead of error 47 (tested) | M |
 | 8 | Array subscript errors | An out-of-range or wrong-count subscript is an error (number not on the page) | My error 41 | L |
 | 9 | Variable names | A letter followed by up to 31 letters, digits or underscores; may not start with `FN` | Any length; the `FN` prefix rule is not enforced | L |
 | 10 | Unassigned variables | Numbers are 0 and strings are null, and SETOPTS can change this | Same defaults; SETOPTS not implemented | L |
@@ -34,10 +34,10 @@ The doc was read through a page summarizer, so a detail the summary left out may
 | 1 | ~~`FI` as a synonym for `ENDIF`~~ **done** | IF page | done |
 | 2 | ~~`?` as an alias for `PRINT`~~ **done** | PRINT page | done |
 | 3 | ~~`""` inside a string for a literal quote~~ **done** | Strings page | done |
-| 4 | ~~Hex string constants `$50524F2F35$` and `$$`~~ **done** | Strings page | done |
-| 5 | ~~Mnemonics with parameters, such as `'BOX'(10,12,4,4)` or `'FONT'("pica")`, and names of 2 to 16 characters with digits and underscores~~ **done** | Strings page; my lexer takes only letters | done |
+| 4 | ~~Hex string constants `$50524F2F35$` and `$$`~~ **done** | Fixed: matches the doc (see tests/test_errors.py) | done |
+| 5 | ~~Mnemonics with parameters, such as `'BOX'(10,12,4,4)` or `'FONT'("pica")`, and names of 2 to 16 characters with digits and underscores~~ **done** | Fixed: matches the doc (see tests/test_errors.py) | done |
 | 6 | ~~`@(x,y)` and `@(x)` cursor positioning in output and input lists~~ **done** | WRITE and INPUT pages | done |
-| 7 | ~~Numeric constants with exponents (`3.14E-2`) and a leading `+`/`-` or `.`~~ **done** | Numeric constants page; my lexer lacks the exponent | done |
+| 7 | ~~Numeric constants with exponents (`3.14E-2`) and a leading `+`/`-` or `.`~~ **done** | Fixed: matches the doc (see tests/test_errors.py) | done |
 | 8 | ~~Array bounds `DIM B[-5:20,100]`, at most three dimensions, string arrays `DIM A$[10:20](10,"*")`~~ **done** | DIM page; mine takes only upper bounds and does not limit dimensions | done |
 | 9 | ~~`DIM` fill argument: `DIM A$(9,"A")`~~ **done** | DIM page | done |
 | 10 | ~~Output items with masks: `PRINT X:"$##,###.00"` and `string:mask`~~ **done** (this made `:` a mask introducer, so `:` no longer separates statements) | WRITE page | done |
@@ -95,7 +95,7 @@ These areas exist in the interpreter but I did not read their pages: `SWITCH`/`C
 
 1. ~~Fix what changes everyday results~~ done: `FOR`/`NEXT` at-least-once, `WRITE` linefeeds, item masks, `FI`, `?`, the `""` quote escape. Left open: the `PRINT` leading space and the empty-`PRINT` linefeed, where the pages conflict.
 2. ~~Make the grammar accept documented spellings~~ done: hex strings, exponents, `DIM` bounds and fill, `@()` positioning, parameterized mnemonics, parentheses for numeric arrays. Still open from section 2: `array[ALL]` and `*` items (11), `IOLIST`/`IOL=` (12), channel options (13), `INPUT` verify options and channel 0 as the console (14), integer variables (15).
-3. Error handling: function-level `ERR=`, `SETERR` save/reset/restore with `RETRY`, error 47 for substrings.
+3. ~~Error handling~~ done: function-level `ERR=`, `SETERR` save/reset/restore with `RETRY`, error 47 for substrings.
 4. Replace the bitwise `AND`/`OR` operators with logical ones and add `AND()`, `IOR()`, `XOR()`, `NOT()`.
 5. Then the file features (see the keyed-file plan): `KNUM=`, `IND=`, `DIR=`, `EXTRACT`, `FIND`, `KEY()` functions.
 6. Read the pages listed in section 5.

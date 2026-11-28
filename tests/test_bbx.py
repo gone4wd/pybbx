@@ -168,7 +168,7 @@ class Data(unittest.TestCase):
     def test_array_bounds(self):
         with self.assertRaises(BBxRuntimeError) as cm:
             out("DIM A[2]\nA[3]=1")
-        self.assertEqual(cm.exception.code, 41)
+        self.assertEqual(cm.exception.code, 47)
 
     def test_read_data_restore(self):
         src = 'DATA 1,2,"x"\nREAD A,B,C$\nPRINT A+B,C$\nRESTORE\nREAD Z\nPRINT Z'

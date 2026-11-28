@@ -76,6 +76,7 @@ class Interpreter(LoaderMixin, RuntimeMixin, ExpressionMixin, TemplateMixin, Bui
         self.err_code = 0
         self.err_target: Optional[int] = None
         self.err_pc: Optional[int] = None
+        self.seterr_saved: Optional[int] = None  # SETERR value to restore on RETRY
         self.pc = 0
         self.next_pc = 0
         self.jumped = False

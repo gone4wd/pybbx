@@ -1,7 +1,8 @@
 """Program execution, variables, type coercion and PRECISION."""
 
+from typing import Optional
 from decimal import Context, Decimal, InvalidOperation, ROUND_DOWN, ROUND_HALF_UP
-from .errors import BBxError, BBxRuntimeError
+from .errors import BranchTaken, BBxError, BBxRuntimeError
 from .values import ZERO
 from .program import Frame
 
@@ -50,6 +51,11 @@ class RuntimeMixin:
             self.jumped = False
             try:
                 self.visit(stmt.ctx)
+            except BranchTaken:
+                if not top:
+                    raise
+                pc = self.next_pc
+                continue
             except (InvalidOperation, OverflowError, ValueError) as exc:
                 converted = BBxError(45, str(exc))
                 if not top:
@@ -68,9 +74,20 @@ class RuntimeMixin:
     def _on_error(self, exc: BBxError, pc: int, top: bool):
         if not top or self.err_target is None:
             raise BBxRuntimeError(exc.code, exc.message, self.stmts[pc].line) from exc
-        self.err_code = exc.code
-        self.err_pc = pc
-        self.next_pc = self.err_target
+        # SETERR branch: the current SETERR is saved for RETRY and reset to zero
+        saved, self.err_target = self.err_target, None
+        self._branch_on_error(exc.code, saved, pc, saved)
+
+    def _branch_on_error(self, code: int, target_idx: int, pc: Optional[int] = None, saved=False):
+        """Take an error branch: ERR is set and the statement is saved for RETRY along with
+        the SETERR value to restore. A branch to the line that held the error leaves the saved
+        RETRY information alone (Error Trapping Rules)."""
+        pc = self.pc if pc is None else pc
+        self.err_code = code
+        if self.stmts[target_idx].line != self.stmts[pc].line:
+            self.err_pc = pc
+            self.seterr_saved = self.err_target if saved is False else saved
+        self._jump(target_idx)
 
     def _jump(self, idx: int):
         self.next_pc = idx
@@ -179,7 +196,7 @@ class RuntimeMixin:
             exprs = lv.expr()
             start = self._int(self.visit(exprs[0]))
             if start < 1:
-                raise BBxError(41, "substring start must be >= 1")
+                raise BBxError(47, "substring start must be >= 1")
             length = self._int(self.visit(exprs[1])) if len(exprs) > 1 else len(value)
             cur = self._get_var(name)
             if start - 1 > len(cur):
