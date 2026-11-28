@@ -35,10 +35,10 @@ The doc was read through a page summarizer, so a detail the summary left out may
 | 1 | ~~`FI` as a synonym for `ENDIF`~~ **done** | IF page | done |
 | 2 | ~~`?` as an alias for `PRINT`~~ **done** | PRINT page | done |
 | 3 | ~~`""` inside a string for a literal quote~~ **done** | Strings page | done |
-| 4 | ~~Hex string ~~Hex string constants `$50524F2F35$` and `$$`~~ **done** | Strings page | done |
-| 5 | ~~Mnemonics ~~Mnemonics with parameters, such as `'BOX'(10,12,4,4)` or `'FONT'("pica")`, and names of 2 to 16 characters with digits and underscores~~ **done** | WRITE page | done |
+| 4 | ~~Hex string constants `$50524F2F35$` and `$$`~~ **done** | Strings page | done |
+| 5 | ~~Mnemonics with parameters, such as `'BOX'(10,12,4,4)` or `'FONT'("pica")`, and names of 2 to 16 characters with digits and underscores~~ **done** | WRITE page | done |
 | 6 | ~~`@(x,y)` and `@(x)` cursor positioning in output and input lists~~ **done** | WRITE and INPUT pages | done |
-| 7 | ~~Numeric constants ~~Numeric constants with exponents (`3.14E-2`) and a leading `+`/`-` or `.`~~ **done** | Numeric constants page | done |
+| 7 | ~~Numeric constants with exponents (`3.14E-2`) and a leading `+`/`-` or `.`~~ **done** | Numeric constants page | done |
 | 8 | ~~Array bounds `DIM B[-5:20,100]`, at most three dimensions, string arrays `DIM A$[10:20](10,"*")`~~ **done** | DIM page; mine takes only upper bounds and does not limit dimensions | done |
 | 9 | ~~`DIM` fill argument: `DIM A$(9,"A")`~~ **done** | DIM page | done |
 | 10 | ~~Output items with masks: `PRINT X:"$##,###.00"` and `string:mask`~~ **done** (this made `:` a mask introducer, so `:` no longer separates statements) | WRITE page | done |
@@ -51,16 +51,16 @@ The doc was read through a page summarizer, so a detail the summary left out may
 
 ## 3. Verbs on the documentation list that are not implemented
 
-Implemented: `LET`, `PRINT`, `WRITE`, `INPUT`, `IF`, `FOR`/`NEXT`, `WHILE`/`WEND`, `REPEAT`/`UNTIL`, `SWITCH`/`CASE`/`SWEND`, `BREAK`, `GOTO`, `GOSUB`, `RETURN`, `ON`, `DIM`, `READ`, `DATA`/`RESTORE` (checked only by my own tests), `OPEN`, `CLOSE`, `REMOVE`, `SETERR`, `RETRY`, `PRECISION`, `DEF`/`FNEND`, `END`, `STOP`, `SERIAL`, `MKEYED`.
+Implemented: `LET`, `PRINT`, `DREAD`, `EXITTO`, `IOLIST`, `WRITE`, `INPUT`, `IF`, `FOR`/`NEXT`, `WHILE`/`WEND`, `REPEAT`/`UNTIL`, `SWITCH`/`CASE`/`SWEND`, `BREAK`, `GOTO`, `GOSUB`, `RETURN`, `ON`, `DIM`, `READ`, `DATA`/`RESTORE` (checked only by my own tests), `OPEN`, `CLOSE`, `REMOVE`, `SETERR`, `RETRY`, `PRECISION`, `DEF`/`FNEND`, `END`, `STOP`, `SERIAL`, `MKEYED`.
 
 Missing, grouped by what they would take:
 
 | Group | Verbs |
 |---|---|
-| Control flow | `EXIT`, `EXITTO`, `CONTINUE`, `RELEASE`, `RESET`, `WAIT` |
+| Control flow | `EXIT`, `CONTINUE`, `RELEASE`, `RESET`, `WAIT` (`EXITTO` added as a plain branch) |
 | Calling programs | `CALL`, `ENTER`, `XCALL`, `RUN`, `LOAD`, `MERGE`, `PROGRAM`, `EXECUTE`, `START` |
-| Data | `CLEAR`, `REDIM`, `STRING`, `FIELD`, `IOLIST`, `FLOATINGPOINT`, `SETOPTS` |
-| Files | `EXTRACT`, `FIND`, `INPUTE`, `INPUTN`, `LOCK`, `UNLOCK`, `FILE`, `FILEOPT`, `CHANOPT`, `INITFILE`, `DREAD`, `INDEXED`, `DIRECT`, `SORT`, `XKEYED`, `VKEYED`, `JKEYED`, `JOPEN`, `JERASE`, `XFILE`, `CISAM`, `ERASE`, `RENAME`, `CHDIR`, `MKDIR`, `RMDIR`, `PREFIX`, `SETDRIVE`, `TABLE`, `SELECT` |
+| Data | `CLEAR`, `REDIM`, `STRING`, `FIELD`, `FLOATINGPOINT`, `SETOPTS` (`IOLIST` done) |
+| Files | `EXTRACT`, `FIND`, `INPUTE`, `INPUTN`, `LOCK`, `UNLOCK`, `FILE`, `FILEOPT`, `CHANOPT`, `INITFILE`, `INDEXED`, `DIRECT`, `SORT`, `XKEYED`, `VKEYED`, `JKEYED`, `JOPEN`, `JERASE`, `XFILE`, `CISAM`, `ERASE`, `RENAME`, `CHDIR`, `MKDIR`, `RMDIR`, `PREFIX`, `SETDRIVE`, `TABLE`, `SELECT` |
 | Errors and tracing | `ESCAPE`, `ESCON`/`ESCOFF`, `SETESC`, `SETTRACE`, `ENDTRACE`, `DUMP` |
 | Time and system | `SETDAY`, `SETTIME`, `SETTERM`, `RESERVE`, `DISABLE`, `ENABLE`, `BACKGROUND`, `BEGIN` |
 | SQL | `SQLOPEN`, `SQLCLOSE`, `SQLEXEC`, `SQLPREP`, `SQLSET`, `SQLCOMMIT`, `SQLROLLBACK` |
@@ -82,7 +82,7 @@ Missing:
 | Group | Functions |
 |---|---|
 | Logic on strings | ~~`AND()`, `IOR()`, `XOR()`, `NOT()`~~ done; `!()` works as the `!` operator |
-| Keys and files | `KEYR()`, `KGEN()`, `XKGEN()`, `FID()`, `FIN()`, `XFID()`, `XFIN()`, `IND()`, `FILEOPT()`, `FILEOPEN()`, `FILESAVE()`, `DSK()`, `DIR()`, `TBL()`, `TMPL()`, `LINFO()` |
+| Keys and files (`KEY`, `KEYF`, `KEYL`, `KEYN`, `KEYP` done) | `KEYR()`, `KGEN()`, `XKGEN()`, `FID()`, `FIN()`, `XFID()`, `XFIN()`, `IND()`, `FILEOPT()`, `FILEOPEN()`, `FILESAVE()`, `DSK()`, `DIR()`, `TBL()`, `TMPL()`, `LINFO()` |
 | Strings | `FILL()`, `PCK()`, `UPK()`, `SWAP()`, `SSORT()`, `XSSORT()`, `LST()`, `MASK()`, `NULL()`, `CPL()`, `CVS()`, `CVT()`, `LEVENSHTEIN()`, `ADJN()`, `FIELD()`, `NFIELD()`, `HSH()`, `HSA()`, `CRC()`, `CRC16()`, `LRC()`, `ENCRYPT()`, `DECRYPT()` |
 | Time | `TIME()`, `DATE()`, `JUL()`, `GAP()` |
 | System | `ENV()`, `ARGV()`, `PGM()`, `INFO()`, `STBL()`, `SERVERENV()`, `CLIENTENV()`, `TCB()`, `TSK()`, `SSZ()`, `BSZ()`, `EPT()` |
@@ -107,9 +107,12 @@ Still not compared: `DAY`, `ERR`, integer variables, numeric overflow, rounding,
 
 ## 6. Suggested order
 
-1. ~~Fix what changes everyday results~~ done: `FOR`/`NEXT` at-least-once, `WRITE` linefeeds, item masks, `FI`, `?`, the `""` quote escape. Left open: the `PRINT` leading space and the empty-`PRINT` linefeed, where the pages conflict.
-2. ~~Make the grammar accept documented spellings~~ done: hex strings, exponents, `DIM` bounds and fill, `@()` positioning, parameterized mnemonics, parentheses for numeric arrays. Still open from section 2: `array[ALL]` and `*` items (11), `IOLIST`/`IOL=` (12), channel options (13), `INPUT` verify options and channel 0 as the console (14), integer variables (15).
-3. ~~Error handling~~ done: function-level `ERR=`, `SETERR` save/reset/restore with `RETRY`, error 47 for substrings.
-4. Replace the bitwise `AND`/`OR` operators with logical ones and add `AND()`, `IOR()`, `XOR()`, `NOT()`.
-5. Then the file features (see the keyed-file plan): `KNUM=`, `IND=`, `DIR=`, `EXTRACT`, `FIND`, (`KEY()` family done, first key chain only).
-6. Read the pages listed in section 5.
+Done: everyday results, grammar spellings, error handling, logical `AND`/`OR` with the bitwise functions, flow-control and `DATA` pages, `KEY()` family, `DEF FN`, item lists (`array[ALL]`, `*`, `IOLIST`, verify options, channel 0, integer variables).
+
+Still to do, tracked as tasks:
+- #7 and #20: multiple, duplicate and segmented keys; channel options (`KNUM=`, `IND=`, `DIR=`, `TIM=`, `SIZ=`, `LEN=`, `TBL=`); `EXTRACT`, `FIND` and the other file verbs.
+- #16 and #18: cursor addressing (see CURSOR.md) and `SETOPTS`/`OPTS`, including the bare `PRINT` linefeed.
+- #21: missing control-flow and data verbs, and the shared FOR/GOSUB/WHILE stack.
+- #22: missing built-in functions.
+- #23 and #25: small behavior gaps and numeric types (overflow, rounding, string comparison, `DAY`, variable names).
+- #24: the Rust port.
