@@ -76,3 +76,8 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 - `KEY()`, `KEYF()`, `KEYL()`, `KEYN()`, `KEYP()` follow the KEY page. The file pointer is modelled as "the next record to read", so after `READ` of key k, `KEYP()` is k and `KEY()` is the key after it. The page does not say this directly; it is inferred from its `READ(1,KEY=A$)` / `KEYP()` example.
 - `IND=` and `KNUM=` are accepted and ignored (the page calls `IND=` a utility option; `KNUM=` waits for multiple keys, task #7). A `WRITE` does not move the pointer.
 - Function-level `END=label` needed a small grammar rule; `ERR=` is read from the argument text.
+
+## DEF FN (task: DEF FN page check)
+- `FNEND` reached at run time is error 24 (DEF page); the message text is mine.
+- `FNERR n` raises error n at the calling expression (DEF page). Error numbers for wrong argument count (45) and type (26) are mine; the pages give none.
+- Parameters are local to the call and restored afterwards. The DEF page says arguments are not dummy variables (`FNA(4)` leaves `Z=4`). I kept local parameters so recursion works; see GAPS.md row 15.

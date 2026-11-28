@@ -56,6 +56,7 @@ statement
     | DEF FNNAME (LPAREN paramList? RPAREN)? EQ expr             # defInlineStmt
     | DEF FNNAME (LPAREN paramList? RPAREN)?                     # defBlockStmt
     | FNEND                                                      # fnendStmt
+    | FNERR expr                                                 # fnerrStmt
     | END                                                        # endStmt
     | STOP                                                       # stopStmt
     ;

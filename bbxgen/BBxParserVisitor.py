@@ -243,6 +243,11 @@ class BBxParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by BBxParser#fnerrStmt.
+    def visitFnerrStmt(self, ctx:BBxParser.FnerrStmtContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by BBxParser#endStmt.
     def visitEndStmt(self, ctx:BBxParser.EndStmtContext):
         return self.visitChildren(ctx)

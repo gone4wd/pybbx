@@ -42,6 +42,7 @@ RETRY   : 'RETRY';
 PRECISION : 'PRECISION';
 DEF     : 'DEF';
 FNEND   : 'FNEND';
+FNERR   : 'FNERR';
 END     : 'END';
 STOP    : 'STOP';
 SERIAL  : 'SERIAL';

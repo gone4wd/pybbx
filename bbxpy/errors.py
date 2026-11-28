@@ -13,6 +13,7 @@ ERROR_MESSAGES = {
     17: "I/O error or operation not allowed on this channel",
     20: "Label or line number not found",
     21: "Unknown function",
+    24: "Function ended without RETURN",
     26: "STRING/NUMBER MISMATCH",   # text shown on the BASIS NUM() page
     40: "Division by zero",
     42: "Array not dimensioned",

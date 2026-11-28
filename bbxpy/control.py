@@ -161,10 +161,14 @@ class ControlMixin:
         self._jump(self.stmts[self.pc].end_idx + 1)
 
     def visitFnendStmt(self, ctx):
-        frame = self.frames[-1]
-        if not frame.is_func:
-            raise BBxError(49, "FNEND reached outside a function")
-        frame.returned = True
+        # DEF page: executing FNEND is never valid (error 24)
+        raise BBxError(24, "FNEND reached; a function must RETURN")
+
+    def visitFnerrStmt(self, ctx):
+        """FNERR n: raise error n at the point the function was called (DEF page)."""
+        if not self.frames[-1].is_func:
+            raise BBxError(49, "FNERR is only valid inside a function")
+        raise BBxError(self._int(self.visit(ctx.expr())), "FNERR")
 
     def visitEndStmt(self, ctx):
         self.running = False
