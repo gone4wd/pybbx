@@ -112,10 +112,18 @@ class StatementMixin:
             self._assign(lv, item)
 
     def visitRestoreStmt(self, ctx):
-        if ctx.target() is None:
+        """RESTORE lineref / RESTORE 0 (RESTORE page): the line need not exist or hold DATA;
+        reading resumes with the next DATA item at or after it."""
+        t = ctx.target()
+        if t is None or (t.NUMBER() is not None and Decimal(t.NUMBER().getText()) == 0):
             self.data_ptr = 0
             return
-        dest = self._resolve(ctx.target())
+        if t.NUMBER() is not None:
+            num = int(Decimal(t.NUMBER().getText()))
+            later = [idx for n, idx in self.lines.items() if n >= num]
+            dest = min(later) if later else len(self.stmts)
+        else:
+            dest = self._resolve(t)
         self.data_ptr = sum(
             len(self.stmts[i].ctx.dataItem()) for i, _ in self.data_marks if i < dest
         )

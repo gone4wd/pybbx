@@ -151,7 +151,8 @@ B: PRINT "b",
 NXT: NEXT K
 PRINT
 '''
-        self.assertEqual(out(src), "abnone\n")
+        # ON page: the index is 0-based and a value past the end takes the last target
+        self.assertEqual(out(src), "bbb\n")
 
     def test_multi_statement_line_and_continuation(self):
         self.assertEqual(out('A=1;B=2;PRINT A+B\nPRINT "x",\\\n"y"'), "3\nxy\n")

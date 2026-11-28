@@ -168,6 +168,11 @@ class BBxParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by BBxParser#exittoStmt.
+    def visitExittoStmt(self, ctx:BBxParser.ExittoStmtContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by BBxParser#readFileStmt.
     def visitReadFileStmt(self, ctx:BBxParser.ReadFileStmtContext):
         return self.visitChildren(ctx)

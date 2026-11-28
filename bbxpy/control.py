@@ -89,22 +89,20 @@ class ControlMixin:
             self._jump(self.stmts[self.pc].start_idx + 1)
 
     def visitSwitchStmt(self, ctx):
+        """CASE labels are compared in order; CASE DEFAULT matches when reached, so a DEFAULT
+        placed before a matching value runs first (SWITCH page)."""
         s = self.stmts[self.pc]
         value = self.visit(ctx.expr())
-        default_idx = None
         for idx in s.cases:
             cctx = self.stmts[idx].ctx
             if isinstance(cctx, P.DefaultStmtContext):
-                default_idx = idx
-                continue
+                self._jump(idx + 1)
+                return
             cv = self.visit(cctx.expr())
             if type(cv) is type(value) and cv == value:
                 self._jump(idx + 1)
                 return
-        if default_idx is not None:
-            self._jump(default_idx + 1)
-        else:
-            self._jump(s.end_idx + 1)
+        self._jump(s.end_idx + 1)
 
     def visitCaseStmt(self, ctx): pass
 
@@ -147,13 +145,22 @@ class ControlMixin:
             raise BBxError(49, "RETURN without GOSUB")
 
     def visitOnStmt(self, ctx):
-        n = self._int(self.visit(ctx.expr()))
+        """ON int GOTO/GOSUB (ON page): int<=0 takes the first target, 1 the second, and a value
+        past the end takes the last. A non-integer value is error 41."""
+        val = self._num(self.visit(ctx.expr()))
+        if val != val.to_integral_value():
+            raise BBxError(41, "ON needs an integer")
+        n = int(val)
         targets = ctx.target()
-        if 1 <= n <= len(targets):
-            dest = self._resolve(targets[n - 1])
-            if ctx.GOSUB() is not None:
-                self.frames[-1].gosub.append(self._gosub_entry())
-            self._jump(dest)
+        dest = self._resolve(targets[min(max(n, 0), len(targets) - 1)])
+        if ctx.GOSUB() is not None:
+            self.frames[-1].gosub.append(self._gosub_entry())
+        self._jump(dest)
+
+    def visitExittoStmt(self, ctx):
+        """EXITTO lineref: leave a loop or subroutine early. Loops keep no shared stack here,
+        so this is a branch (see EXTENSIONS.md)."""
+        self._jump(self._resolve(ctx.target()))
 
     def visitDefInlineStmt(self, ctx): pass
 

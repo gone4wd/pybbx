@@ -88,9 +88,22 @@ Missing:
 | System | `ENV()`, `ARGV()`, `PGM()`, `INFO()`, `STBL()`, `SERVERENV()`, `CLIENTENV()`, `TCB()`, `TSK()`, `SSZ()`, `BSZ()`, `EPT()` |
 | Other | `IFF()`, `FNx()` (my `FN` names differ), `NEVAL()`, `SEVAL()`, `CAST()`, `FBIN()`, `FDEC()`, `CTRL()`, `PUB()`, `SCALL()`, `SENDMSG()`, `NOTICE()`, `MSGBOX()`, `PROMPT()`, `SQLERR()`, `SQLFETCH()`, `SQLLIST()`, `SQLTABLES()`, `SQLTMPL()`, window, menu and resource functions (`WININFO()`, `MENUINFO()`, `RES*()`, `CLIP*()`) |
 
-## 5. Not compared yet
+## 5. Page comparison, second pass
 
-These areas exist in the interpreter but I did not read their pages: `SWITCH`/`CASE`, `WHILE`, `REPEAT`, `ON GOTO/GOSUB`, `GOSUB`/`RETURN` stack rules (docs say `FOR` and `GOSUB` share one stack), `DEF FN` and `FNEND`, `DATA`/`READ` of constants, `RESTORE`, `INPUT` terminator rules, field terminators (null, CR, LF, 1C to 1F), `DAY`, `ERR`, mnemonic names and escape output, `SETOPTS` effects, integer variables, numeric overflow and underflow, rounding, string comparison and `STR`/`NUM` option effects, `ESCAPE` handling, and the full error-number list (no official list was reachable).
+Compared against the pages for SWITCH, WHILE, REPEAT, ON, GOSUB, RESTORE, EXITTO (via the GOSUB page) and String Input:
+
+| Area | Doc | Result |
+|---|---|---|
+| `ON int GOTO/GOSUB` | The index is 0-based: zero or less takes the first target, a value past the end takes the last, a non-integer is error 41 | **Fixed.** Mine was 1-based and did nothing when out of range |
+| `SWITCH` | `CASE DEFAULT` matches when reached, so a DEFAULT before a matching value runs first; values are 32-bit integers | **Fixed** for DEFAULT order (the old test assumed DEFAULT ran only if nothing matched; the summary of the page says otherwise, so recheck the page text if this matters). Values may still be strings (extension) |
+| `EXITTO lineref` | Leaves a loop or subroutine early; pops one level of the shared FOR/GOSUB/WHILE stack | **Added** as a plain branch. My loops have no shared stack, so nothing is popped |
+| `RESTORE` | `RESTORE lineref` (the line need not exist) and `RESTORE 0` | **Fixed.** `RESTORE 0` used to be an error |
+| `DREAD` | The verb that reads `DATA` items (the page calls it DREAD, not READ) | **Added.** `READ` without a channel still works as an extension |
+| `WHILE`, `REPEAT` | Test position, nesting, early exit only by `EXITTO` | Match. `GOTO` out of a loop is allowed here, where the docs say to use `EXITTO` |
+| `GOSUB`/`RETURN` | One shared FOR/GOSUB/WHILE stack | Not shared here (loops keep no stack). `RETURN` without `GOSUB` is my error 49, since the page gives no number |
+| String input | Substring input errors (47), `INPUT A$:(len=1,3)` length checks (error 48), `str=lineref` branches | **Open**, part of section 2 item 14 |
+
+Still not compared: `DAY`, `ERR`, integer variables, numeric overflow, rounding, string comparison, `ESCAPE` handling and the full error-number list.
 
 ## 6. Suggested order
 

@@ -64,7 +64,7 @@ SWEND
     def test_bare_default_still_accepted_as_extension(self):
         self.assertEqual(out(self.SRC.format(v=9, default="DEFAULT")), "other\n")
 
-    def test_default_in_the_middle_only_runs_when_nothing_matches(self):
+    def test_default_before_a_matching_case_runs_first(self):
         src = '''SWITCH 2
 CASE DEFAULT
 PRINT "d"
@@ -74,7 +74,8 @@ PRINT "two"
 BREAK
 SWEND
 '''
-        self.assertEqual(out(src), "two\n")
+        # SWITCH page: if CASE DEFAULT appears before a matching value, DEFAULT runs
+        self.assertEqual(out(src), "d\n")
 
 
 class WriteIsPrint(unittest.TestCase):

@@ -81,3 +81,10 @@ Status values: **keep** (deliberate extension), **remove** (planned removal), **
 - `FNEND` reached at run time is error 24 (DEF page); the message text is mine.
 - `FNERR n` raises error n at the calling expression (DEF page). Error numbers for wrong argument count (45) and type (26) are mine; the pages give none.
 - **Extension (decided, not BBx):** parameters are local to each call and the caller's variables are left untouched. The DEF page says arguments are not dummy variables (`FNA(4)` leaves `Z=4`). Local parameters were kept on purpose so recursion works, and this is not planned to change.
+
+## Flow control and DATA (second page pass)
+- `READ A,B` with no channel still reads `DATA` items; the documented verb is `DREAD`, which is also accepted.
+- `EXITTO` is only a branch here. The docs say it pops a level of the shared FOR/GOSUB/WHILE stack, but loops here have no such stack.
+- `GOTO` out of `WHILE`/`REPEAT`/`FOR` is allowed. The docs say early exit must use `EXITTO`.
+- `SWITCH` and `CASE` also accept string values. The docs only describe 32-bit integers.
+- `CASE DEFAULT` matches when the scan reaches it, per the SWITCH page text I could read.

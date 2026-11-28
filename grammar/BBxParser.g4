@@ -40,7 +40,8 @@ statement
     | RETURN expr?                                               # returnStmt
     | ON expr (GOTO | GOSUB) target (COMMA target)*              # onStmt
     | DIM dimItem (COMMA dimItem)*                               # dimStmt
-    | READ lvalueList                                            # readDataStmt
+    | (READ | DREAD) lvalueList                                  # readDataStmt   // READ is an extension; DREAD is the BBx verb
+    | EXITTO target                                              # exittoStmt
     | READ ioOpts lvalueList?                                    # readFileStmt
     | READ RECORD ioOpts lvalue                                  # readRecordStmt
     | DATA dataItem (COMMA dataItem)*                            # dataStmt

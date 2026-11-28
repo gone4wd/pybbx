@@ -32,6 +32,8 @@ DIM     : 'DIM';
 READ    : 'READ';
 DATA    : 'DATA';
 RESTORE : 'RESTORE';
+EXITTO  : 'EXITTO';
+DREAD   : 'DREAD';
 OPEN    : 'OPEN';
 CLOSE   : 'CLOSE';
 WRITE   : 'WRITE';
